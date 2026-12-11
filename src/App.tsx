@@ -6,15 +6,27 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-export function App() {
+import { useState } from 'react';
+import styles from './App.module.css';
+import { SearchBar, WeatherCard } from './components';
+import type { SubmittedQuery, Units } from './types';
+
+export const App = () => {
+  const [query, setQuery] = useState<SubmittedQuery | null>(null);
+
+  const handleSearch = (city: string, units: Units) => {
+    setQuery((current) => ({
+      city,
+      units,
+      requestId: current === null ? 1 : current.requestId + 1,
+    }));
+  };
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+    <main className={styles.app}>
+      <h1 className={styles.title}>Weather Dashboard</h1>
+      <SearchBar onSearch={handleSearch} />
+      <WeatherCard query={query} />
     </main>
   );
-}
+};

@@ -1,0 +1,21 @@
+.weatherCardEmpty {
+  margin: var(--space-md) 0 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.weatherCard {
+  margin-top: var(--space-md);
+}
+
+.city {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}
+
+.detail {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
