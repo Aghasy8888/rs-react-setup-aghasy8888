@@ -1,5 +1,6 @@
 import type { Status } from './status';
 import type { Units } from './utils';
+import type { WeatherReading } from './weather';
 
 export interface SavedLocation {
   id: string;
@@ -7,7 +8,7 @@ export interface SavedLocation {
   latitude: number;
   longitude: number;
   units: Units;
-  weather?: { tempC: number; code: number; fetchedAt: number };
+  weather?: WeatherReading;
   status: Status;
   error?: string;
 }

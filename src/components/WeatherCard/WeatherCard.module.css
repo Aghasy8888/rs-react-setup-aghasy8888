@@ -1,11 +1,13 @@
-.weatherCardEmpty {
+.weatherCard {
+  margin-top: var(--space-md);
+}
+
+.weatherCardEmpty,
+.weatherCardLoading,
+.weatherCardError {
   margin: var(--space-md) 0 0;
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
-}
-
-.weatherCard {
-  margin-top: var(--space-md);
 }
 
 .city {

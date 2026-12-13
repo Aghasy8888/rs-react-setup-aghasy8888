@@ -35,3 +35,31 @@
 - **Decision & justification:** Same as the search-effect entry: the card shows `requestId` so a second submit of the same city is visible before a fetch exists.
 - **Concepts explained:** The functional `setQuery` update reads the previous id, so two quick submits cannot both compute the same next id from a stale render.
 - **TODO:** Before the fetch: what `tempC` means for imperial, and how the effect drops a stale response. Still open after that: `useLocalStorage` with the reducer, per-item refetch, Error Boundary, tests.
+
+## 2026-12-11 — Celsius, abort, Open-Meteo
+
+- **Did:** Locked how temperature is stored, how a stale search is dropped, and which API the search uses. Then implemented it: `fetchWeather` geocodes and loads Celsius, `useWeatherSearch` runs that in an effect keyed by `requestId`, city, and units, and `WeatherCard` shows loading, the error, or the converted temperature. No save list yet.
+- **Options considered:** Store Celsius and convert for display, or store the selected unit's number in `tempC`. Drop a slow response with `AbortController`, or ignore it with a cancelled flag. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Always store Celsius. `tempC` should have one consistent meaning across the application, regardless of the user's unit preference. This avoids mixing Celsius and Fahrenheit in application state and simplifies calculations, comparisons, and future features. Imperial units should only affect presentation: convert Celsius to Fahrenheit when displaying the temperature. Refetching a location always stores Celsius again. The cleanup aborts the request. `AbortController` cancels the previous request where possible, so its result is not applied. A second search still wins because a completed Paris response is ignored once London is the current request. Unmount cancels too. An abort is not an error and is not logged. This search uses Open-Meteo: geocode the name, then load the weather. An unknown city is an empty geocoding result. A refetch skips geocoding because the coordinates are already stored.
+- **Concepts explained:** Abort cancels the in-flight request. A response that already finished can still arrive, so the effect must not apply it after cleanup. `AbortError` stays out of the UI and the console.
+- **TODO:** Still open: `useLocalStorage` with the reducer, per-item refetch, Error Boundary, tests.
+
+## 2026-12-12 — Search effect in a custom hook
+
+- **Did:** Left the search effect in `useWeatherSearch`. No new feature code.
+- **Options considered:** Put the effect in `App`, or keep it in `useWeatherSearch`. Criteria: whether `App` should own both layout and the request, and whether the search workflow is easier to reuse and test on its own. Reading: `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:** Keep the effect inside `useWeatherSearch`. The effect is directly related to the weather-search functionality. The custom hook encapsulates the search state, API requests, loading and error handling, and request cancellation in one place. This keeps `App` focused on UI composition, makes the code easier to maintain, and allows the weather-search logic to be reused independently of the component that renders it.
+- **Concepts explained:** A custom hook is a function that uses other hooks so the same stateful workflow can live outside one component. `useLocalStorage` is still the hook the task requires by name.
+- **TODO:** `useLocalStorage` with the reducer, per-item refetch, Error Boundary, tests.
+
+## 2026-12-12 — Note
+
+`CHANGELOG.md` was edited directly by the student (not through the AI-maintained record): the 2026-12-11 Celsius entry's Did and justification were rewritten, and the 2026-12-12 custom-hook entry was added there.
+
+## 2026-12-12 — Search fetch review
+
+- **Did:** Reviewed `fetchWeather`, `useWeatherSearch`, and `WeatherCard`. Geocoding plus a Celsius forecast, abort cleanup, a readable error, and imperial conversion only in `formatTemperature` match the logged decisions. Typecheck, Oxlint, and the heading test passed.
+- **Options considered:** None new.
+- **Decision & justification:** Same as the logged Celsius, abort, Open-Meteo, and `useWeatherSearch` choices.
+- **Concepts explained:** Feature 6 says the effect drives `loading → success/error`. Loading is currently set in `search()`, before the effect runs. The effect should set `loading` itself, then `success` or `error`.
+- **TODO:** Move the loading transition into the effect. Then the saved-list reducer (add and remove only). Still open: duplicate saves, `useLocalStorage`, per-item refetch, Error Boundary, tests.
