@@ -13,11 +13,11 @@ const withTimeout = (signal: AbortSignal): AbortSignal =>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
-type GeocodedPlace = {
+interface GeocodedPlace {
   name: string;
   latitude: number;
   longitude: number;
-};
+}
 
 const readPlace = (result: unknown): GeocodedPlace | null => {
   if (!isRecord(result)) {

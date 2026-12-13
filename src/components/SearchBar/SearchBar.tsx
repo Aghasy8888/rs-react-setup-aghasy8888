@@ -6,9 +6,9 @@ import type { Units } from '../../types';
 const { metric, imperial } = UNITS;
 const isUnits = (value: string): value is Units => value === metric || value === imperial;
 
-type SearchBarProps = {
+interface SearchBarProps {
   onSearch: (city: string, units: Units) => void;
-};
+}
 
 const SearchBar = ({ onSearch }: SearchBarProps) => {
   const [city, setCity] = useState('');

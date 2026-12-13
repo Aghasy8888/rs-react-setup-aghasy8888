@@ -63,3 +63,19 @@
 - **Decision & justification:** Same as the logged Celsius, abort, Open-Meteo, and `useWeatherSearch` choices.
 - **Concepts explained:** Feature 6 says the effect drives `loading → success/error`. Loading is currently set in `search()`, before the effect runs. The effect should set `loading` itself, then `success` or `error`.
 - **TODO:** Move the loading transition into the effect. Then the saved-list reducer (add and remove only). Still open: duplicate saves, `useLocalStorage`, per-item refetch, Error Boundary, tests.
+
+## 2026-12-13 — Duplicate saves and loading in the effect
+
+- **Did:** `useWeatherSearch` now sets `loading` inside the effect, before `fetchWeather`. `search()` only stores the next query. Duplicate policy chosen; the reducer is not written yet.
+- **Options considered:** On a second save of the same place, add another row with a new id, or do nothing when that latitude and longitude are already stored. Criteria: what the user sees, what Remove would delete, and how a pure reducer can decide without fetching.
+- **Decision & justification:** Do nothing if that latitude and longitude are already in the list. Duplicate rows would look identical, making it unclear which one Remove would delete. The reducer can prevent duplicates by comparing the stored latitude and longitude, without making another API request.
+- **Concepts explained:** The effect owns `loading → success/error`. The reducer stays pure if the new id arrives in the add action instead of being generated inside the reducer.
+- **TODO:** Saved list: add and remove only. Still open: `useLocalStorage`, per-item refetch, Error Boundary, tests.
+
+## 2026-12-13 — Saved list add and remove
+
+- **Did:** Reviewed `savedLocationsReducer`, Save on the successful card, and `SavedLocations`. Add returns the same array when latitude and longitude already exist. Remove filters by `id`. The id is created in the click handler. Each row formats temperature with that row's units. Typecheck, Oxlint, and the heading test passed.
+- **Options considered:** None new. This slice follows the logged duplicate rule.
+- **Decision & justification:** Same as the duplicate-save entry. The disabled Save button and "Already saved." repeat that rule on screen. The reducer is what actually rejects the second add.
+- **Concepts explained:** `useReducer` in `App` holds the list. The search hook is unchanged. Refetch and `localStorage` are still separate slices.
+- **TODO:** Decide where the per-item refetch effect lives, then implement refetch. After that: `useLocalStorage`, Error Boundary, tests.
