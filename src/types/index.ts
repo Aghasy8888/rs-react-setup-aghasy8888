@@ -1,3 +1,4 @@
+export type { ForecastOutcome } from './forecast-outcome';
 export type { Status } from './status';
 export type { SavedLocation } from './saved-location';
 export type { SavedLocationAction } from './saved-location-action';

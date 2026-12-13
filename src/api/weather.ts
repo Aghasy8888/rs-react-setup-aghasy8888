@@ -1,4 +1,4 @@
-import type { WeatherReport } from '../types';
+import type { WeatherReading, WeatherReport } from '../types';
 
 const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -114,5 +114,20 @@ export const fetchWeather = async (city: string, signal: AbortSignal): Promise<W
       code,
       fetchedAt: Date.now(),
     },
+  };
+};
+
+export const fetchForecast = async (
+  latitude: number,
+  longitude: number,
+  signal: AbortSignal,
+): Promise<WeatherReading> => {
+  const requestSignal = withTimeout(signal);
+  const { code, tempC } = await readForecast(latitude, longitude, requestSignal);
+
+  return {
+    tempC,
+    code,
+    fetchedAt: Date.now(),
   };
 };

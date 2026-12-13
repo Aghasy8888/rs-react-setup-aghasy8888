@@ -15,7 +15,7 @@ import { useWeatherSearch } from './hooks/use-weather-search';
 import { savedLocationsReducer } from './reducers/saved-locations';
 import type { SavedLocation } from './types';
 
-const { add, remove } = SAVED_LOCATION_ACTION;
+const { add } = SAVED_LOCATION_ACTION;
 const { success } = STATUS;
 
 export const App = () => {
@@ -28,10 +28,6 @@ export const App = () => {
     dispatch({ type: add, location });
   };
 
-  const handleRemove = (id: string) => {
-    dispatch({ type: remove, id });
-  };
-
   return (
     <main className={styles.app}>
       <h1 className={styles.title}>Weather Dashboard</h1>
@@ -42,7 +38,7 @@ export const App = () => {
         alreadySaved={alreadySaved}
         onSave={handleSave}
       />
-      <SavedLocations locations={locations} onRemove={handleRemove} />
+      <SavedLocations locations={locations} dispatch={dispatch} />
     </main>
   );
 };

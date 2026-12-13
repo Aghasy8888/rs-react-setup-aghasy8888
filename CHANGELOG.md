@@ -79,3 +79,27 @@
 - **Decision & justification:** Same as the duplicate-save entry. The disabled Save button and "Already saved." repeat that rule on screen. The reducer is what actually rejects the second add.
 - **Concepts explained:** `useReducer` in `App` holds the list. The search hook is unchanged. Refetch and `localStorage` are still separate slices.
 - **TODO:** Decide where the per-item refetch effect lives, then implement refetch. After that: `useLocalStorage`, Error Boundary, tests.
+
+## 2026-12-13 — Where the refetch effect lives
+
+- **Did:** Chose a per-row effect for refetch. No refetch code yet.
+- **Options considered:** Each row owns an effect that runs when that row's status is `loading`, or one effect beside the list watches every loading row. Criteria: who aborts when Remove happens mid-request, what Strict Mode's second run does, how an in-flight row ignores another click, and how the reducer can be tested without rendering the effect. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** Each row is its own component; its effect runs when that row's status becomes loading, and cleanup aborts only that request. Remove unmounts the row, which aborts its request. Strict Mode's extra cleanup aborts request #1 and reruns request #2; an abort dispatches nothing, so the row stays loading until #2 finishes. A second click while loading returns the same state, and the reducer ignores results for ids that no longer exist, so both are plain reducer tests with no effect rendered. Abort follows the component lifecycle for free, whereas the list-level effect would have to track and abort every in-flight request itself.
+- **Concepts explained:** The click only dispatches. The effect performs the forecast. An abort must not dispatch an error or move the row off `loading`.
+- **TODO:** Per-row refetch. Then `useLocalStorage`, Error Boundary, tests.
+
+## 2026-12-13 — Per-row refetch review
+
+- **Did:** Reviewed the refetch actions, `fetchForecast` (coordinates only, Celsius), `SavedLocationRow`, and `useSavedLocationRefetch`. A second refetch while `loading` returns the same state. Success and error update a row only when that id exists and is `loading`. Remove unmounts the row. Typecheck, Oxlint, and the heading test passed.
+- **Options considered:** None new. This slice follows the logged per-row effect decision.
+- **Decision & justification:** Same as the per-row entry. The effect dispatches nothing when the signal is aborted.
+- **Concepts explained:** `readRowForecast` currently reports an abort as `{ ok: false, message: '' }`. The hook drops that result because `signal.aborted` is checked before `dispatch`. A distinct aborted outcome would make "dispatch nothing" true in the helper too, not only in the hook.
+- **TODO:** Decide how `useLocalStorage` feeds the reducer, including what happens to a `loading` row on reload. Then Error Boundary and tests.
+
+## 2026-12-13 — Refetch dependencies and the two guards
+
+- **Did:** No new behavior. Logged the refetch details that were not in the earlier entries.
+- **Options considered:** None new. This follows the logged per-row effect.
+- **Decision & justification:** The effect depends on `status`, `id`, `latitude`, and `longitude`. Weather stays out of that list, because a successful update would change `weather` and start another request. The signal check and the reducer's loading check do different jobs. The signal check stops a cancelled request from being applied while a newer request is still loading. The reducer only applies `refetchSuccess` and `refetchError` when the row is still `loading`, so a late result cannot overwrite a row that has already settled. If the cancelled request were allowed to dispatch during the newer loading, that guard would keep the stale result and drop the fresh one. `readRowForecast` is not part of the API module: it catches failures so the request does not reject, and an abort becomes a result the hook ignores. `fetchForecast` itself still throws.
+- **Concepts explained:** After success, cleanup still calls `abort()` because `status` changed. The next run returns immediately, and that abort dispatches nothing. The previous temperature stays on screen while loading or error. The stored reading stays Celsius, and the row formats it with that row's units.
+- **TODO:** Decide how `useLocalStorage` feeds the reducer, including what happens to a `loading` row on reload. Then Error Boundary and tests.
