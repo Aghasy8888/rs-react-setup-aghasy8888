@@ -1,3 +1,4 @@
+import { isRecord } from '../helpers';
 import type { WeatherReading, WeatherReport } from '../types';
 
 const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -9,9 +10,6 @@ const weatherUrl = (base: string, params: Record<string, string>): string =>
 
 const withTimeout = (signal: AbortSignal): AbortSignal =>
   AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]);
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
 
 interface GeocodedPlace {
   name: string;
@@ -53,7 +51,7 @@ const readCurrent = (data: unknown): CurrentWeather | null => {
 export class WeatherError extends Error {}
 
 export const isAbortError = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
+  isRecord(error) && 'name' in error && error.name === 'AbortError';
 
 const geocodeCity = async (city: string, signal: AbortSignal): Promise<GeocodedPlace> => {
   const response = await fetch(weatherUrl(GEOCODE_URL, { name: city, count: '1' }), { signal });

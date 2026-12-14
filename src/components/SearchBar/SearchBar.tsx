@@ -1,10 +1,10 @@
 import { useState, type ChangeEvent, type SubmitEvent } from 'react';
 import styles from './SearchBar.module.css';
 import { UNITS } from '../../constants';
+import { isUnits } from '../../helpers';
 import type { Units } from '../../types';
 
 const { metric, imperial } = UNITS;
-const isUnits = (value: string): value is Units => value === metric || value === imperial;
 
 interface SearchBarProps {
   onSearch: (city: string, units: Units) => void;

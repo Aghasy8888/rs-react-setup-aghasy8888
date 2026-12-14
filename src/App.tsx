@@ -1,18 +1,9 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
-import { useReducer } from 'react';
 import styles from './App.module.css';
 import { SavedLocations, SearchBar, WeatherCard } from './components';
 import { SAVED_LOCATION_ACTION, STATUS } from './constants';
 import { hasSameCoordinates } from './helpers';
+import { useSavedLocations } from './hooks/use-saved-locations';
 import { useWeatherSearch } from './hooks/use-weather-search';
-import { savedLocationsReducer } from './reducers/saved-locations';
 import type { SavedLocation } from './types';
 
 const { add } = SAVED_LOCATION_ACTION;
@@ -20,7 +11,7 @@ const { success } = STATUS;
 
 export const App = () => {
   const { units, searchState, search } = useWeatherSearch();
-  const [locations, dispatch] = useReducer(savedLocationsReducer, []);
+  const [locations, dispatch] = useSavedLocations();
   const place = searchState.status === success ? searchState.weather : null;
   const alreadySaved = place !== null && locations.some((item) => hasSameCoordinates(item, place));
 
