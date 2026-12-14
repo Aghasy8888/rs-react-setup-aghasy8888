@@ -7,5 +7,6 @@ export { normalizeSavedLocations } from './normalize-saved-locations';
 export { readRowForecast } from './read-row-forecast';
 export { readStorage } from './storage';
 export { removeStorage } from './storage';
+export { removeById } from './replace-by-id';
 export { replaceById } from './replace-by-id';
 export { writeStorage } from './storage';

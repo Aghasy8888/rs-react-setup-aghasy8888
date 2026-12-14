@@ -147,3 +147,43 @@
 - **Decision & justification:** Same as the Error Boundary entry. Try again remounts the child, so the flag starts `false` again. Search state and the saved list stay in `App`.
 - **Concepts explained:** A throw in `onClick` would not reach the boundary. Logging belongs here and not on a failed fetch.
 - **TODO:** Decide the test strategy: what a test is allowed to see, and how the network is mocked. Then write the tests.
+
+## 2026-12-14 — Test strategy
+
+- **Did:** Chose what tests assert and how the network is faked. No new test file yet.
+- **Options considered:** Assert user-visible behavior, or assert implementation details. Mock `fetch` with Vitest, or intercept with MSW. Criteria: a rename or a CSS change stays green when the screen still works; a wrong URL or a real request fails the test. Reading: `docs/README.md` → Vitest and React Testing Library.
+- **Decision & justification:** User-visible behavior. Tests focus on what users can see and interact with, not implementation details. Render the UI, drive it with `userEvent`, and assert roles and text. The reducer is called as a plain function: pass a list and an action, assert the next list. The custom hook is covered through that same behavior, including a saved list that survives reload. Renaming a helper or changing CSS does not break a test when the functionality stays the same. MSW intercepts requests at the network layer, so a test can return realistic geocoding and forecast JSON for the real Open-Meteo URLs. A wrong URL does not silently receive that success body. The server treats an unhandled request as a failure, so a wrong URL or a real request fails the test.
+- **Concepts explained:** The reducer tests do not render and do not need MSW. Component tests come after, and that is when MSW is installed.
+- **TODO:** Reducer tests. Then component and hook tests with MSW, then coverage.
+
+## 2026-12-14 — Reducer tests
+
+- **Did:** Reviewed `saved-locations.test.ts`. Thirteen cases call `savedLocationsReducer` and assert the next list: add, duplicate coordinates, remove, missing id, refetch, refetch while loading, and success or error only while `loading`. Rejected updates use `toBe` for the same array. `pnpm test` passed (14 tests, including the existing heading test).
+- **Options considered:** None new. This slice follows the logged behavior-test decision.
+- **Decision & justification:** Same as the test-strategy entry. These tests do not render and do not touch the network.
+- **Concepts explained:** `toBe` checks that a rejected action returned the list it was given. `toEqual` checks the next list when the reducer builds a new one.
+- **TODO:** Search UI tests with MSW. Then save, reload, refetch, and the Error Boundary. Then coverage.
+
+## 2026-12-14 — Search UI tests
+
+- **Did:** Reviewed `src/test/server.ts` and `App.search.test.tsx`. MSW handles only the two Open-Meteo hosts, with `onUnhandledRequest: 'error'`. An unknown city gets a `200` with no `results`. Tests cover metric Celsius, imperial Fahrenheit on screen, and "City not found." with no temperature. `localStorage` is cleared before each test. `pnpm test` passed (17 tests).
+- **Options considered:** None new. This slice follows the logged MSW and behavior-test decision.
+- **Decision & justification:** Same as the test-strategy entry. The assertions are the geocoded name, the temperature text, and the error text.
+- **Concepts explained:** `findByText` waits for the request. The input's value is not the card text. Clearing storage in `beforeEach` keeps one test's saved list from leaking into the next.
+- **TODO:** Save, duplicate save, and reload. Then refetch and the Error Boundary. Then coverage.
+
+## 2026-12-14 — Save and reload tests
+
+- **Did:** Reviewed the saved-location cases in `App.search.test.tsx`. Save shows Yerevan and `2.5°C` on the card and in the list. A second Save shows "Already saved." and one `listitem`. Unmount and render again shows the row before a new search, and "No search yet." `pnpm test` passed (20 tests).
+- **Options considered:** None new. This slice follows the logged behavior-test decision. The custom hook is covered by the list surviving a new render.
+- **Decision & justification:** Same as the test-strategy entry. The assertions are the visible name, temperature, "Already saved.", and the list after a fresh render.
+- **Concepts explained:** `searchFor` takes the `user` from the test so a later click can Save. `beforeEach` still clears storage, and the reload test does not clear it between the two renders.
+- **TODO:** Refetch and the Error Boundary on screen. Then coverage.
+
+## 2026-12-14 — Refetch, remove, and boundary tests
+
+- **Did:** Reviewed the refetch, remove, and boundary cases. Refetch shows "Loading…" with the button disabled, then `10.0°C` with the button enabled. Remove shows "No saved locations yet." The test button shows "Something went wrong.", the City field stays, a search during the fallback is visible after Try again, and `console.error` was called. A failed city search asserts that `console.error` was not called. `pnpm test` passed (23 tests). `pnpm coverage` passed: statements 89.32%, branches 77.58%, functions 97.26%, lines 89.27%.
+- **Options considered:** None new. This slice follows the logged behavior-test and MSW decision.
+- **Decision & justification:** Same as the test-strategy entry. The delayed forecast handler is only for the refetch test, and `resetHandlers()` restores the `2.5` response.
+- **Concepts explained:** An instant forecast response can finish before the test sees "Loading…". The boundary test logs one error; a failed search must not.
+- **TODO:** `pnpm build`, deploy, and the pull request into `functional-components` with the live link.

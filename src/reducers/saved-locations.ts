@@ -1,5 +1,5 @@
 import { SAVED_LOCATION_ACTION, STATUS } from '../constants';
-import { hasSameCoordinates, replaceById } from '../helpers';
+import { hasSameCoordinates, removeById, replaceById } from '../helpers';
 import type { SavedLocation, SavedLocationAction } from '../types';
 
 const { add, remove, refetch, refetchSuccess, refetchError } = SAVED_LOCATION_ACTION;
@@ -24,7 +24,7 @@ export const savedLocationsReducer = (
       return [...locations, location];
     }
     case remove:
-      return locations.filter((item) => item.id !== action.id);
+      return removeById(locations, action.id);
     case refetch:
       return replaceById(locations, action.id, (location) => {
         if (location.status === loading) {
