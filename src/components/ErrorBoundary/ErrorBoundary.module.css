@@ -1,0 +1,42 @@
+.errorBoundary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.tryAgain {
+  font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  padding: var(--space-xs) var(--space-md);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tryAgain:hover {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+}
+
+.tryAgain:focus-visible {
+  outline: var(--outline-width) solid var(--color-accent);
+  outline-offset: var(--outline-width);
+}
+
+.tryAgain:active {
+  background: var(--color-accent-active);
+  border-color: var(--color-accent-active);
+}

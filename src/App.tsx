@@ -1,5 +1,11 @@
 import styles from './App.module.css';
-import { SavedLocations, SearchBar, WeatherCard } from './components';
+import {
+  ErrorBoundary,
+  ErrorBoundaryTest,
+  SavedLocations,
+  SearchBar,
+  WeatherCard,
+} from './components';
 import { SAVED_LOCATION_ACTION, STATUS } from './constants';
 import { hasSameCoordinates } from './helpers';
 import { useSavedLocations } from './hooks/use-saved-locations';
@@ -23,13 +29,16 @@ export const App = () => {
     <main className={styles.app}>
       <h1 className={styles.title}>Weather Dashboard</h1>
       <SearchBar onSearch={search} />
-      <WeatherCard
-        units={units}
-        searchState={searchState}
-        alreadySaved={alreadySaved}
-        onSave={handleSave}
-      />
-      <SavedLocations locations={locations} dispatch={dispatch} />
+      <ErrorBoundary>
+        <WeatherCard
+          units={units}
+          searchState={searchState}
+          alreadySaved={alreadySaved}
+          onSave={handleSave}
+        />
+        <SavedLocations locations={locations} dispatch={dispatch} />
+        <ErrorBoundaryTest />
+      </ErrorBoundary>
     </main>
   );
 };

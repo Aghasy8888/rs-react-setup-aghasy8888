@@ -115,3 +115,35 @@
 - **Decision & justification:** The hook takes the current list and returns the stored list for the reducer's initial state. An effect inside the hook persists subsequent list changes. The reducer remains the single source of truth. The App never calls `getItem` or `setItem`. Normalize on both write and read: persist `idle` instead of `loading`, and keep the cached weather. On read, a leftover `loading` value becomes `idle`, so a reload during Refetch shows the cached temperature. Malformed JSON and the wrong shape are both handled in the hook: `getItem`, `setItem`, and `JSON.parse` sit in try/catch, a type guard checks the parsed value, and either failure removes the key and falls back to `[]`.
 - **Concepts explained:** `useReducer` uses its initial state only on the first render. The stored list has to be that initial state, or the first write would persist `[]` and wipe storage.
 - **TODO:** Implement `useLocalStorage`. Then Error Boundary and tests.
+
+## 2026-12-14 — Saved locations persist
+
+- **Did:** Reviewed `useLocalStorage`, `useSavedLocations`, the type guard, and `normalizeSavedLocations`. `App` calls `useSavedLocations` and never touches `localStorage`. The reducer is initialized from the stored list. A later change is written from the effect. `loading` becomes `idle` on read and on write, and `weather` stays. Bad JSON and the wrong shape remove the key and fall back to `[]`. Typecheck, Oxlint, and the heading test passed.
+- **Options considered:** None new. This slice follows the logged storage decision.
+- **Decision & justification:** Same as the `useLocalStorage` entry. The ref is updated in `useLayoutEffect` before the storage effect reads it, so the first run records the real list and does not write `[]`.
+- **Concepts explained:** The first effect run skips the write. A stored `loading` row is `idle` in memory immediately. The key itself still says `loading` until the next list change; the next reload normalizes it again.
+- **TODO:** Decide where the Error Boundary sits and how the user retries. Then tests.
+
+## 2026-12-14 — Leftover loading in storage
+
+- **Did:** No code change. The student explained why the first storage write stays skipped.
+- **Options considered:** Write the normalized list on the first effect run, or keep skipping that write.
+- **Decision & justification:** The screen is what the check is for, and that part is already right. A reload reads the stored `loading` row and shows it as `idle`, with the cached temperature and Refetch enabled. The key can keep saying `loading` because the first write is skipped. That skip is what stops a bad value, after the key is removed, from being written back as `[]`. The leftover `loading` is never shown: the next reload normalizes it again, and the next save or remove stores `idle`.
+- **Concepts explained:** Read normalization is what the user sees. The skipped first write is what keeps a removed bad key from coming back as an empty list.
+- **TODO:** Error Boundary, then tests.
+
+## 2026-12-14 — Error Boundary placement and recovery
+
+- **Did:** Chose where the boundary sits and how the user retries. No boundary code yet.
+- **Options considered:** Wrap the whole dashboard, or wrap the weather card and saved list and leave the search bar outside. Fallback with Try again, or a message and a full reload. Criteria: what disappears when the test button throws, whether Try again shows the same screen, and where the button lives so it is inside the boundary. Reading: `docs/README.md` → Error Boundary.
+- **Decision & justification:** Around the weather card and the saved list. The test button lives inside that boundary, so triggering the error replaces those two sections with the fallback, while the search bar stays visible and interactive. A short message and a Try again button. The button is rendered by the boundary itself, so it remains available in the fallback. Clicking it clears the boundary's error state and renders the children again. The throw flag lives in those children, so the remount starts with it cleared. The search result and the saved list are held in App above the boundary, so Try again shows the same screen, including a search submitted while the fallback was up, and the user recovers without reloading.
+- **Concepts explained:** The boundary is a class component. A throw inside `onClick` never reaches it. The flag has to live in a child that unmounts with the fallback, or Try again would throw again immediately.
+- **TODO:** Implement the Error Boundary and the render-time test throw. Then tests.
+
+## 2026-12-14 — Error Boundary review
+
+- **Did:** Reviewed `ErrorBoundary` and `ErrorBoundaryTest`. The class stores the error, logs it in `componentDidCatch`, and Try again clears that state. The test flag lives in the child and the throw happens during render. `SearchBar` stays outside the boundary. The card, the list, and the test button are inside. `WeatherError` is an `Error` subclass, not a component. Typecheck, Oxlint, and the heading test passed.
+- **Options considered:** None new. This slice follows the logged placement and recovery decision.
+- **Decision & justification:** Same as the Error Boundary entry. Try again remounts the child, so the flag starts `false` again. Search state and the saved list stay in `App`.
+- **Concepts explained:** A throw in `onClick` would not reach the boundary. Logging belongs here and not on a failed fetch.
+- **TODO:** Decide the test strategy: what a test is allowed to see, and how the network is mocked. Then write the tests.
