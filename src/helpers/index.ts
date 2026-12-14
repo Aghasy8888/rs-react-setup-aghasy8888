@@ -1,0 +1,12 @@
+export { formatTemperature } from './format-temperature';
+export { hasSameCoordinates } from './has-same-coordinates';
+export { isRecord } from './guards';
+export { isSavedLocationList } from './guards';
+export { isUnits } from './guards';
+export { normalizeSavedLocations } from './normalize-saved-locations';
+export { readRowForecast } from './read-row-forecast';
+export { readStorage } from './storage';
+export { removeStorage } from './storage';
+export { removeById } from './replace-by-id';
+export { replaceById } from './replace-by-id';
+export { writeStorage } from './storage';
