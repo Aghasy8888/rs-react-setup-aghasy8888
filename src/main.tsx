@@ -12,8 +12,10 @@
  * Integrity is checked by scripts/verify-harness.mjs (pre-commit, pre-push, CI).
  * ===================== /AI-COACH-RULES =====================
  */
+import './styles/globals.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 
 const rootElement = document.querySelector('#root');
@@ -23,6 +25,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <BrowserRouter basename="/rs-react-setup-aghasy8888/">
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 );

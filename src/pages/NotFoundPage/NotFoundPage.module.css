@@ -1,0 +1,9 @@
+.notFoundPage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.notFoundPage > * {
+  margin: 0;
+}

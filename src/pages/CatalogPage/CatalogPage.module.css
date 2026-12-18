@@ -1,0 +1,9 @@
+.catalogPage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.catalogPage > * {
+  margin: 0;
+}
