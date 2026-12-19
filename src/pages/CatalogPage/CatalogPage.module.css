@@ -7,3 +7,16 @@
 .catalogPage > * {
   margin: 0;
 }
+
+.list,
+.listLoading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.listLoading {
+  opacity: 0.5;
+}

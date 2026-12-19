@@ -1,9 +1,5 @@
 import { Route, Routes } from 'react-router';
-import { AboutPage } from './pages/index.ts';
-import { CatalogPage } from './pages/index.ts';
-import { CharacterDetail } from './pages/index.ts';
-import { NotFoundPage } from './pages/index.ts';
-import { RootLayout } from './pages/index.ts';
+import { AboutPage, CatalogPage, CharacterDetail, NotFoundPage, RootLayout } from './pages';
 
 export const App = () => {
   return (

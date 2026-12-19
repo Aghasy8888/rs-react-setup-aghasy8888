@@ -15,7 +15,7 @@
 - **Decision & justification:** React Router. "The catalog needs a parent layout, a nested route whose Outlet is the detail pane, a route param for the selected item, and search params for the page and the filter. React Router covers that with nested routes, Outlet, useParams, and useSearchParams, without a typed route tree. This also fits Path A afterward: Redux Toolkit, then RTK Query. TanStack Router’s type-safe search params matter when the URL state gets complex. This catalog’s page and search strings do not need that."
 - **Concepts explained:** A router matches the URL to screens. A nested layout stays on screen while a child route changes. Search params and route params are two different places a value can live in the URL.
 - **TODO:** Lock data mode vs declarative mode, then the URL schema, before any router code.
-- **Skills used:** /options, /log-decision
+- **Skills used:** /options, /log-decision, /explain
 
 ## 2026-12-17 — Declarative mode
 
@@ -61,3 +61,48 @@
 - **Concepts explained:** `prependBasename` returns the basename unchanged when the pathname is `/`, then the search string is appended. The slash has to already be on the basename.
 - **TODO:** Read `page` from the URL, normalize a missing or invalid page to `1`, and render the character list from the API.
 - **Skills used:** /log-decision
+
+## 2026-12-18 — Note
+
+`CHANGELOG.md` was edited directly by the student (not through the AI-maintained record): the router-choice entry's skills line now includes `/explain`.
+
+## 2026-12-18 — Character list from the URL
+
+- **Did:** Student added a typed Rick & Morty fetch (`fetchCharacters`), page-param helpers, and `useCharacterPage`. `CatalogPage` redirects a missing or invalid `page` to `page=1` with `replace`, then renders loading, the API error, an empty state, or the character names. The in-flight request is aborted on cleanup.
+- **Options considered:** None new. Fetching stays in the component layer, as logged for declarative mode. `page` and `search` stay in the query string.
+- **Decision & justification:** Already logged. The page in the URL chooses which character page is requested.
+- **Concepts explained:** `AbortController` drops a response after the page or search changes. `replace` on the invalid-page redirect keeps the broken URL out of the back stack.
+- **TODO:** Add previous/next controls that write `page` into the URL and keep `search`.
+- **Follow-up:** `deriveRequest` now returns `page: null` while the stored page belongs to a different URL, so the list shows "Loading…" instead of the previous names. That edit is in the working tree; the staged copy of `src/helpers/character-request.ts` still has `previousPage` until it is added again.
+
+## 2026-12-18 — Review of completed features
+
+- **Did:** Compared the finished features with the task requirements. No application code changed.
+- **Decision & justification:** Unresolved (not student's call) — review only. The 404 matching question is still open.
+- **Concepts explained:** A dynamic segment matches any single path piece, so that URL is a matched route.
+- **TODO:** Decided in the next entry.
+- **Skills used:** /review
+
+## 2026-12-18 — Unknown one-segment URL
+
+- **Did:** No app code. Recorded when a one-segment path is the 404 page.
+- **Options considered:** The review finding: `:id` matches every single segment, so `/does-not-exist` renders the detail route. Reading: `docs/router.md` → Basic Routing → Routing, and Feature 7 in `docs/TASK.md`.
+- **Decision & justification:** "A one-segment URL reaches the 404 page when the segment is not a character id. :id stays the detail route, so /5 still renders in the catalog Outlet. /does-not-exist renders the same 404 page as a multi-segment miss."
+- **Concepts explained:** A dynamic segment matches any one path piece. React Router paths do not take a "digits only" pattern, so the splat route does not receive `/does-not-exist`. The multi-segment 404 is a sibling of the catalog, so the list is not mounted on that screen.
+- **TODO:** Deferred by student — a numeric id the API does not have uses this same 404 page once the detail request exists. Student writes the non-id check so `/does-not-exist` shows that 404 screen.
+
+## 2026-12-18 — Non-id segment renders the 404
+
+- **Did:** Student made `CatalogPage` return `NotFoundPage` when the `:id` param is present and is not a positive integer. `/5?page=1` still renders the list and `CharacterDetail`. `/` still renders the list and "No character selected". Lint, format, typecheck, and `pnpm test` passed.
+- **Options considered:** Already logged. The check lives in `CatalogPage` so the list is not mounted, matching the splat 404 screen.
+- **Decision & justification:** "CatalogPage owns the check. It is the component already mounted when :id matches, and it renders NotFoundPage instead of the list when that segment is not a character id. /does-not-exist still matches :id, so the splat never runs. The catalog returns the 404 page before the list and the outlet, which is why the names are gone and the URL stays /does-not-exist. That screen matches /foo/bar."
+- **Concepts explained:** `useParams` in the parent sees the child `:id`. The early return skips the list and the `Outlet`. Hooks above that return still run.
+- **TODO:** Deferred by student — a numeric id the API does not have uses this same 404 once the detail request exists. Next list slice: previous/next controls that write `page` into the URL and keep `search`.
+
+## 2026-12-19 — Review of staged list and 404 changes
+
+- **Did:** Compared the staged changes with the task requirements. No application code changed.
+- **Decision & justification:** Unresolved (not student's call) — review only.
+- **Concepts explained:** This slice loads the list from the URL page and sends a non-id segment to the 404. Pagination controls, search, detail behavior, and the coverage bar are still open.
+- **TODO:** Student chooses which open requirement to tackle next.
+- **Skills used:** /review
