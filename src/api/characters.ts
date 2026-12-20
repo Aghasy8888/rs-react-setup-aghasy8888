@@ -1,5 +1,5 @@
-import { readCharacterError, readCharacterPage } from '../helpers';
-import type { CharacterPage } from '../types';
+import { readCharacter, readCharacterError, readCharacterPage } from '../helpers';
+import type { Character, CharacterPage } from '../types';
 
 const charactersUrl = 'https://rickandmortyapi.com/api/character';
 const requestTimeoutMs = 10_000;
@@ -38,4 +38,24 @@ export const fetchCharacters = async (
   }
 
   return readCharacterPage(body);
+};
+
+export const fetchCharacter = async (
+  id: string,
+  signal: AbortSignal,
+): Promise<Character | null> => {
+  const response = await fetch(`${charactersUrl}/${id}`, {
+    signal: withTimeout(signal),
+  });
+  const body: unknown = await response.json().catch(() => null);
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new CharacterError(readCharacterError(body, 'Could not load the character.'));
+  }
+
+  return readCharacter(body);
 };

@@ -5,6 +5,7 @@ export interface Character {
   name: string;
   status: string;
   species: string;
+  gender: string;
   image: string;
 }
 
@@ -15,36 +16,30 @@ export interface CharacterPage {
   results: Character[];
 }
 
-interface CharacterPageLoading {
+interface RequestLoading {
   status: typeof STATUS.loading;
-  page: CharacterPage | null;
 }
 
-interface CharacterPageReady {
+interface RequestReady<T> {
   status: typeof STATUS.success;
-  page: CharacterPage;
+  data: T;
 }
 
-interface CharacterPageFailed {
+interface RequestFailed {
   status: typeof STATUS.error;
   message: string;
 }
 
-export type CharacterPageRequest = CharacterPageLoading | CharacterPageReady | CharacterPageFailed;
+export type Request<T> = RequestLoading | RequestReady<T> | RequestFailed;
 
-interface StoredCharacterPageReady {
+export type CharacterPageRequest = Request<CharacterPage>;
+
+export type CharacterRequest = Request<Character> | { status: typeof STATUS.missing };
+
+export interface KeyedResult<T> {
   key: string;
-  status: typeof STATUS.success;
-  page: CharacterPage;
+  result: T;
 }
-
-interface StoredCharacterPageFailed {
-  key: string;
-  status: typeof STATUS.error;
-  message: string;
-}
-
-export type StoredCharacterPage = StoredCharacterPageReady | StoredCharacterPageFailed;
 
 export type Status = (typeof STATUS)[keyof typeof STATUS];
 

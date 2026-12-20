@@ -1,12 +1,12 @@
 export { characterPageKey } from './character-request.ts';
-export { deriveRequest } from './character-request.ts';
 export { isPositiveInteger } from './page-param.ts';
+export { loadCharacter } from './character-detail.ts';
 export { loadCharacterPage } from './character-request.ts';
 export { pageItems } from './pagination.ts';
+export { readCharacter } from './character-page.ts';
 export { readCharacterError } from './character-page.ts';
 export { readCharacterPage } from './character-page.ts';
 export { shouldResetPage } from './character-request.ts';
-export { storedRequest } from './character-request.ts';
 export { withPage } from './page-param.ts';
 export { withPageOne } from './page-param.ts';
 export { withSearch } from './page-param.ts';

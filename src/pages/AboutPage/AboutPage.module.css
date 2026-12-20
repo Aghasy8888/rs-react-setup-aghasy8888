@@ -7,3 +7,64 @@
 .aboutPage > * {
   margin: 0;
 }
+
+.aboutTitle {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}
+
+.aboutCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.aboutCard > * {
+  margin: 0;
+}
+
+.aboutName {
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.aboutHandle {
+  color: var(--color-accent);
+}
+
+.aboutSkills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aboutSkills li {
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.aboutLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.aboutLink {
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.aboutLink:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}

@@ -157,3 +157,35 @@
 - **Concepts explained:** Pagination and search now write the URL. The detail view, the coverage bar, end-to-end journeys, and deploy are still open. The search-form log entry is not in the staged changelog.
 - **TODO:** Student chooses which open requirement to tackle next.
 - **Skills used:** /review
+
+## 2026-12-20 — Character links
+
+- **Did:** Student turned each list name into a `Link` to `/:id` that keeps the current query. The catalog `Outlet` sits beside the list. Opening Rick Sanchez goes to `/1?page=1` and shows "Character 1" while the list stays. Opening a name from `/?page=2&search=rick` keeps both query values. Back returns to the list and "No character selected".
+- **Options considered:** None new. The URL shape was already logged: the id is a path param and `page` and `search` stay in the query.
+- **Decision & justification:** Already logged. The detail is a child route rendered in the catalog `Outlet`.
+- **Concepts explained:** A link can set both `pathname` and `search`, so the selected id and the current page and filter travel together.
+- **TODO:** Fetch the character in `CharacterDetail`, show a loading indicator, and add a close control that keeps `page` and `search`. A numeric id the API does not have should show the 404 page.
+
+## 2026-12-20 — Detail view review
+
+- **Did:** Compared the staged detail view with `docs/TASK.md`. Loading, close, and the list staying visible match Feature 4. `/99999?page=1` shows "Character not found" beside the list, not the 404 page. `src/helpers/image-ready.ts` calls `addEventListener` and assigns `image.src`. Unit tests, Playwright journeys, coverage, and deploy are still open.
+- **Decision & justification:** Unresolved (not student's call) — review only. The missing-id 404 was deferred earlier and is not implemented as that 404 page.
+- **Concepts explained:** Feature 7 asks for a 404 page on an unknown route. Feature 8 and Feature 9 still need tests that cover routing, pagination, and the detail view.
+- **TODO:** Student chooses which finding to tackle first.
+- **Skills used:** /review
+
+## 2026-12-20 — Missing character and image handlers
+
+- **Did:** Student made `CatalogPage` return `NotFoundPage` when the character request is missing, and moved the detail request into the catalog so `CharacterDetail` reads it through the outlet. Close keeps `page` and `search`. Image loading uses React `onLoad` / `onError` with a retry key. `src/helpers/image-ready.ts` is gone.
+- **Options considered:** None new. The missing numeric id uses the same 404 page that was deferred earlier.
+- **Decision & justification:** Already logged as deferred, then implemented: a numeric id the API does not have uses this same 404 page.
+- **Concepts explained:** Returning the 404 from `CatalogPage` skips the list. `Outlet` context carries the request the parent already started.
+- **TODO:** Unit tests, Playwright journeys, coverage, and deploy.
+
+## 2026-12-20 — Review after the missing-id and image fixes
+
+- **Did:** Compared the staged app with `docs/TASK.md`. `/99999?page=1` and `/does-not-exist` show Page not found and a link back to the catalog. `/1?page=1` shows Rick beside the list, Loading… while a delayed request is in flight, and Close returns to `/?page=1`. Close on `/218?page=2&search=rick` keeps `page=2&search=rick`. First visit lands on `/?page=1` with no character selected. About shows `aghasy8888` and the RS School React course link. No `addEventListener` remains in `src/`. Unit tests still cover only the smoke heading; coverage is statements 50.19%, lines 51.17%, branches 28.48%, functions 35%. The Playwright smoke test is the only e2e spec. The live GitHub Pages site still serves the Task 1 Weather Dashboard, and `/1` and `/about` on that host return 404.
+- **Decision & justification:** Unresolved (not student's call) — review only.
+- **Concepts explained:** Features 1–7 match the paths checked this session. Feature 8, Feature 9, coverage, and deploy still decide the remaining points.
+- **TODO:** Testing strategy is still unlogged. Then unit tests, Playwright journeys, and a deploy with SPA fallback.
+- **Skills used:** /review

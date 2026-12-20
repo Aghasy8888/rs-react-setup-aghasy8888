@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import {
   characterPageKey,
-  deriveRequest,
   isPositiveInteger,
   loadCharacterPage,
   shouldResetPage,
-  storedRequest,
   withPageOne,
 } from '../helpers';
-import type { CharacterPageRequest, StoredCharacterPage } from '../types';
+import { STATUS } from '../constants';
+import type { CharacterPageRequest } from '../types';
+import { useKeyedRequest } from './use-keyed-request.ts';
+
+const { loading } = STATUS;
 
 export const useCharacterPage = (): CharacterPageRequest => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -19,44 +21,32 @@ export const useCharacterPage = (): CharacterPageRequest => {
   const search = searchParams.get('search') ?? '';
   const pageIsValid = isPositiveInteger(pageParam);
   const page = pageIsValid ? Number(pageParam) : 1;
-  const key = pageIsValid ? characterPageKey(page, search) : '';
-  const [stored, setStored] = useState<StoredCharacterPage | null>(null);
+  const key = pageIsValid && characterIdIsValid ? characterPageKey(page, search) : null;
+
+  const load = async (signal: AbortSignal): Promise<CharacterPageRequest | null> => {
+    const next = await loadCharacterPage(page, search, signal);
+
+    if (signal.aborted) {
+      return null;
+    }
+
+    return next;
+  };
+
+  const stored = useKeyedRequest(key, load);
+  const request = stored ?? { status: loading };
 
   useEffect(() => {
-    if (!pageIsValid || !characterIdIsValid) {
+    if (!pageIsValid || stored === null || !shouldResetPage(page, stored)) {
       return;
     }
 
-    const controller = new AbortController();
+    setSearchParams(withPageOne, { replace: true });
+  }, [page, pageIsValid, setSearchParams, stored]);
 
-    const load = async () => {
-      const next = await loadCharacterPage(page, search, controller.signal);
+  if (shouldResetPage(page, request)) {
+    return { status: loading };
+  }
 
-      if (controller.signal.aborted) {
-        return;
-      }
-
-      if (next === null || shouldResetPage(page, next)) {
-        setSearchParams(withPageOne, { replace: true });
-
-        return;
-      }
-
-      const finished = storedRequest(key, next);
-
-      if (finished === null) {
-        return;
-      }
-
-      setStored(finished);
-    };
-
-    void load();
-
-    return () => {
-      controller.abort();
-    };
-  }, [characterIdIsValid, key, page, pageIsValid, search, setSearchParams]);
-
-  return deriveRequest(stored, key);
+  return request;
 };

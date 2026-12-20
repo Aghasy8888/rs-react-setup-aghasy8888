@@ -9,7 +9,9 @@ const RootLayout = () => {
         <NavLink to="/?page=1">Catalog</NavLink>
         <NavLink to="/about">About</NavLink>
       </nav>
-      <Outlet />
+      <div className={styles.main}>
+        <Outlet />
+      </div>
     </div>
   );
 };
