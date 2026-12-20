@@ -1,0 +1,13 @@
+.pagination {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+@media (min-width: 768px) {
+  .pagination {
+    gap: var(--space-sm);
+  }
+}

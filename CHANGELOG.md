@@ -106,3 +106,54 @@
 - **Concepts explained:** This slice loads the list from the URL page and sends a non-id segment to the 404. Pagination controls, search, detail behavior, and the coverage bar are still open.
 - **TODO:** Student chooses which open requirement to tackle next.
 - **Skills used:** /review
+
+## 2026-12-19 — Pagination controls
+
+- **Did:** No app code yet. Recorded how previous and next change the page.
+- **Options considered:** Links whose `to` is the next or previous `page` plus the current `search`, or buttons that call `setSearchParams`. Criteria: how the control stays on page 1 and on the last page; whether Back restores the previous page and its names; keyboard activation. Reading: `docs/router.md` → Navigating (`Link`) and Hooks (`useSearchParams`).
+- **Decision & justification:** Buttons. "Previous is disabled on page 1, and Next is disabled on the last page. Each click calls setSearchParams, sets page to one less or one more, and keeps the current search. That navigation adds a history entry, so Back restores the previous page and its results. The invalid-page redirect keeps using replace. Buttons are in the tab order and activate with Enter or Space. A disabled button cannot be activated. I chose buttons because pagination is an action that modifies the current query state, and buttons provide a straightforward way to enforce page boundaries through the native disabled attribute."
+- **Concepts explained:** `disabled` stops activation. `setSearchParams` without `replace` pushes a history entry. `replace` is only for correcting a bad `page`.
+- **TODO:** Student writes the two buttons in `CatalogPage`, shown after a page has loaded.
+- **Skills used:** /log-decision
+
+## 2026-12-19 — Previous and Next
+
+- **Did:** Student added `Pagination` with Previous and Next buttons. `withPage` copies the current query and sets `page`. `CatalogPage` renders the controls after a successful load. Previous is disabled on page 1. Next is disabled on the last page. A click pushes a history entry and keeps `search`.
+- **Options considered:** Already logged. Buttons with `setSearchParams`.
+- **Decision & justification:** Already logged. Buttons enforce the page limits with `disabled` and update the query.
+- **Concepts explained:** `withPage` returns a function `setSearchParams` can call, so the other query values stay. The controls read `page` from the URL, so Back shows the previous page and its names.
+- **TODO:** Add a search control that writes `search` into the URL and resets `page` to 1.
+
+## 2026-12-19 — Page numbers
+
+- **Did:** Student added numbered page links beside Previous and Next. The current page is a non-link with `aria-current="page"`. Each other number is a `Link` that sets `page` and keeps `search`. Ellipsis marks a skipped range when there are more than 7 pages.
+- **Options considered:** Page numbers as links, or as buttons like Previous and Next. Criteria: a page number is a destination that should open in a new tab; the current page should not add a history entry; Previous and Next still refuse the edges.
+- **Decision & justification:** "Page numbers are links. Previous and Next stay buttons. Each number links to that page and keeps the current search, because a page number is a destination and the URL should be openable in a new tab. The current page is not a link, so it does not add a history entry. Previous stays disabled on page 1, and Next stays disabled on the last page, because those two controls still have to refuse the edges."
+- **Concepts explained:** A `Link` can change only the query by setting `to={{ search }}`, so the path and the other query values stay. `aria-current="page"` marks the page the user is on.
+- **TODO:** Add a search control that writes `search` into the URL and resets `page` to 1.
+- **Skills used:** /log-decision
+
+## 2026-12-19 — Search writes the URL on submit
+
+- **Did:** No app code yet. Recorded when the search control updates the URL.
+- **Options considered:** Write `search` on every keystroke, or keep the draft in the input and write the URL on submit. Criteria: whether Back undoes one letter or one search; when the page resets to 1; where a shared link's `search` value is shown; how a test types and submits. Reading: `docs/router.md` → Hooks (`useSearchParams`); `docs/TASK.md` Feature 5.
+- **Decision & justification:** Write the URL on submit. "The input holds the draft text locally. When the user submits the form, with Enter or the Search button, withSearch updates the search parameter and resets page to 1 in the same navigation. That creates one history entry per search. The list then follows the new URL. Writing on every keystroke would update the URL before the user finishes typing. After three keystrokes, the address would already contain three letters, and browser Back could undo each letter separately if each change pushes a history entry. It could also reset the page to 1 before the user submits the new search. The value shown in the control comes from the URL search parameter, so a shared link such as /?page=1&search=rick displays rick. A test can type a search, submit the form, and verify both the updated URL and the filtered character names."
+- **Concepts explained:** A controlled input can hold a draft that is not yet in the URL. Submit is the moment the draft becomes `search`, and `withSearch` sets `page` to 1 in that same update.
+- **TODO:** Student writes the search form. After Back, the input text must match the `search` now in the URL.
+- **Skills used:** /log-decision
+
+## 2026-12-20 — Search form
+
+- **Did:** Student added `SearchBar` on `CatalogPage`. The input holds a draft. Submit calls `setSearchParams(withSearch(draft))`, which sets `search` and `page=1`. An empty submit removes `search`. When the query string changes, the draft is reset from the URL `search`.
+- **Options considered:** Already logged. Write the URL on submit.
+- **Decision & justification:** Already logged. Submit writes one history entry, and the input follows the URL after Back.
+- **Concepts explained:** The draft can differ from the URL until submit. Syncing the draft when the query string changes makes Back show the search that is actually in the address.
+- **TODO:** Make each character name a link to `/:id` that keeps `page` and `search`. Then load the detail, show a loading state, and add a close control.
+
+## 2026-12-20 — Review of staged pagination and search
+
+- **Did:** Compared the staged changes with the task requirements. No application code changed.
+- **Decision & justification:** Unresolved (not student's call) — review only.
+- **Concepts explained:** Pagination and search now write the URL. The detail view, the coverage bar, end-to-end journeys, and deploy are still open. The search-form log entry is not in the staged changelog.
+- **TODO:** Student chooses which open requirement to tackle next.
+- **Skills used:** /review

@@ -1,4 +1,4 @@
-import type { STATUS } from '../constants';
+import type { PAGE_ITEM, STATUS } from '../constants';
 
 export interface Character {
   id: number;
@@ -47,3 +47,5 @@ interface StoredCharacterPageFailed {
 export type StoredCharacterPage = StoredCharacterPageReady | StoredCharacterPageFailed;
 
 export type Status = (typeof STATUS)[keyof typeof STATUS];
+
+export type PageItem = number | (typeof PAGE_ITEM)[keyof typeof PAGE_ITEM];

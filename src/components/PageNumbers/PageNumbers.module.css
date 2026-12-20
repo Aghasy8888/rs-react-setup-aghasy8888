@@ -1,0 +1,31 @@
+.pageNumbers {
+  display: contents;
+}
+
+.page {
+  padding: var(--space-xs);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+a.page {
+  cursor: pointer;
+}
+
+a.page:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.page[aria-current='page'] {
+  font-weight: 700;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.ellipsis {
+  color: var(--color-text);
+}

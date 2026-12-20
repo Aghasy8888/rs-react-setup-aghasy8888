@@ -8,6 +8,15 @@ export const isPositiveInteger = (value: string | null): value is string => {
   return canonicalPage.test(value);
 };
 
+export const withPage =
+  (page: number) =>
+  (current: URLSearchParams): URLSearchParams => {
+    const next = new URLSearchParams(current);
+    next.set('page', String(page));
+
+    return next;
+  };
+
 export const withPageOne = (current: URLSearchParams): URLSearchParams => {
   const next = new URLSearchParams(current);
   next.set('page', '1');

@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useParams, useSearchParams } from 'react-router';
+import { Pagination, SearchBar } from '../../components';
 import { STATUS } from '../../constants';
 import { isPositiveInteger, withPageOne } from '../../helpers';
 import { useCharacterPage } from '../../hooks';
@@ -12,18 +13,22 @@ const CatalogPage = () => {
   const { id } = useParams<{ id: string }>();
   const request = useCharacterPage();
   const page = request.status === failed ? null : request.page;
+  const pageParam = searchParams.get('page');
 
   if (id !== undefined && !isPositiveInteger(id)) {
     return <NotFoundPage />;
   }
 
-  if (!isPositiveInteger(searchParams.get('page'))) {
+  if (!isPositiveInteger(pageParam)) {
     return <Navigate to={`?${withPageOne(searchParams).toString()}`} replace />;
   }
+
+  const currentPage = Number(pageParam);
 
   return (
     <section className={styles.catalogPage}>
       <h2>Catalog</h2>
+      <SearchBar />
       {request.status === loading && (page === null || page.results.length === 0) && (
         <p>Loading…</p>
       )}
@@ -40,6 +45,9 @@ const CatalogPage = () => {
             <li key={character.id}>{character.name}</li>
           ))}
         </ul>
+      )}
+      {request.status === success && page !== null && page.info.pages > 0 && (
+        <Pagination currentPage={currentPage} pageCount={page.info.pages} />
       )}
       <Outlet />
     </section>
