@@ -189,3 +189,19 @@
 - **Concepts explained:** Features 1–7 match the paths checked this session. Feature 8, Feature 9, coverage, and deploy still decide the remaining points.
 - **TODO:** Testing strategy is still unlogged. Then unit tests, Playwright journeys, and a deploy with SPA fallback.
 - **Skills used:** /review
+
+## 2026-12-20 — Request failures and overflow pages
+
+- **Did:** Student mapped request failures to error kinds and user-facing messages, extracted shared fetch/timeout/JSON handling into `requestJson`, treated a list 404 on a page greater than 1 as an overflow that resets to page 1, kept a named search 404 on page 1 as an empty result, and added a `catch` in `useKeyedRequest`. List and detail screens still render `request.message` from function components.
+- **Options considered:** Show raw API error strings, or map failures to explicit kinds and messages. Reset overflow pages to 1, or leave the failed page in the URL.
+- **Decision & justification:** "Map request failures to explicit error kinds and user-friendly messages instead of displaying raw API error strings. This gives the UI consistent messaging and lets it distinguish rate limiting, network failures, timeouts, server errors, and invalid responses. Reset the page to 1 whenever a list request returns 404 for a page greater than 1, regardless of whether a search is active. This handles invalid pagination consistently and recovers automatically. A named search returning 404 on page 1 remains an empty result because no matches is a valid search outcome, not a loading failure. Make useKeyedRequest handle rejected loaders so unexpected rejections and abort-related failures don't become unhandled promise rejections. Extract the shared fetch, timeout, JSON parsing, and error-handling logic into requestJson to avoid duplication and keep list and detail requests consistent."
+- **Concepts explained:** A 404 from the list API is not always a missing route. Page 1 with a search can mean no matches. A later page can mean the page number is past the last page. The catch in `useKeyedRequest` stops a rejected promise; it does not store a failed request by itself.
+- **TODO:** Review this slice against the features already treated as done, then decide the unit-testing strategy.
+
+## 2026-12-20 — Review of done features after request-failure changes
+
+- **Did:** Compared Features 1–7 and the staged request-failure changes with `docs/TASK.md`. First visit is `/?page=1` with no character selected. `/?page=2&search=rick` shows the searched page and pagination. Opening Mechanical Rick goes to `/218?page=2&search=rick` and Close keeps that query. Searching `rick` from page 2 lands on `/?page=1&search=rick`. `/?page=43` recovers to `/?page=1`. `/?page=9&search=rick` recovers to `/?page=1&search=rick`. `/?page=1&search=zzzznotacharacter` shows No characters found. `/99999?page=1` and `/does-not-exist` show Page not found. About shows the author and the RS School React course link. A mocked 429 shows the rate-limit message. A mocked network `TypeError` shows the network message. Lint, format, and typecheck passed. No class components remain in the UI.
+- **Decision & justification:** Unresolved (not student's call) — review only.
+- **Concepts explained:** The done routing features still match the checked paths after the request-failure changes. The empty `catch` in `useKeyedRequest` swallows a rejection without writing an error result.
+- **TODO:** Testing strategy is still unlogged.
+- **Skills used:** /review

@@ -1,16 +1,19 @@
-import { CharacterError, fetchCharacters } from '../api';
+import { fetchCharacters } from '../api';
 import { STATUS } from '../constants';
 import type { CharacterPageRequest } from '../types';
+import { toCharacterError } from './character-error.ts';
 
 const { success, error: failed } = STATUS;
-const fallbackMessage = 'Could not load the characters.';
 
 export const characterPageKey = (page: number, search: string): string => `${page}:${search}`;
 
-export const requestFailure = (caught: unknown, fallback: string) => {
+export const requestFailure = (caught: unknown, detail: boolean) => {
+  const error = toCharacterError(caught, detail);
+
   return {
     status: failed,
-    message: caught instanceof CharacterError ? caught.message : fallback,
+    kind: error.kind,
+    message: error.message,
   };
 };
 
@@ -41,6 +44,6 @@ export const loadCharacterPage = async (
 
     return { status: success, data: nextPage };
   } catch (caught) {
-    return requestFailure(caught, fallbackMessage);
+    return requestFailure(caught, false);
   }
 };

@@ -1,13 +1,52 @@
-import { readCharacter, readCharacterError, readCharacterPage } from '../helpers';
-import type { Character, CharacterPage } from '../types';
+import { ERROR_KIND } from '../constants';
+import {
+  characterErrorFromStatus,
+  createCharacterError,
+  isAbortError,
+  readCharacter,
+  readCharacterPage,
+  toCharacterError,
+} from '../helpers';
+import type { Character, CharacterPage, JsonResponse } from '../types';
+
+const { timeout } = ERROR_KIND;
 
 const charactersUrl = 'https://rickandmortyapi.com/api/character';
 const requestTimeoutMs = 10_000;
 
-export class CharacterError extends Error {}
+const withTimeout = (signal: AbortSignal, timeoutSignal: AbortSignal): AbortSignal =>
+  AbortSignal.any([signal, timeoutSignal]);
 
-const withTimeout = (signal: AbortSignal): AbortSignal =>
-  AbortSignal.any([signal, AbortSignal.timeout(requestTimeoutMs)]);
+const requestJson = async (
+  url: string,
+  signal: AbortSignal,
+  detail: boolean,
+): Promise<JsonResponse> => {
+  const timeoutSignal = AbortSignal.timeout(requestTimeoutMs);
+
+  try {
+    const response = await fetch(url, {
+      signal: withTimeout(signal, timeoutSignal),
+    });
+    const body: unknown = await response.json().catch(() => null);
+
+    if (!response.ok && response.status !== 404) {
+      throw characterErrorFromStatus(response.status, detail);
+    }
+
+    return { status: response.status, body };
+  } catch (caught) {
+    if (timeoutSignal.aborted) {
+      throw createCharacterError(timeout, detail);
+    }
+
+    if (isAbortError(caught) || signal.aborted) {
+      throw caught;
+    }
+
+    throw toCharacterError(caught, detail);
+  }
+};
 
 export const fetchCharacters = async (
   page: number,
@@ -20,21 +59,22 @@ export const fetchCharacters = async (
     params.set('name', name);
   }
 
-  const response = await fetch(`${charactersUrl}?${params.toString()}`, {
-    signal: withTimeout(signal),
-  });
-  const body: unknown = await response.json().catch(() => null);
+  const { status, body } = await requestJson(
+    `${charactersUrl}?${params.toString()}`,
+    signal,
+    false,
+  );
 
-  if (response.status === 404 && name !== undefined && name !== '') {
-    if (page > 1) {
-      return null;
-    }
+  if (status === 404 && page > 1) {
+    return null;
+  }
 
+  if (status === 404 && name !== undefined && name !== '') {
     return { info: { pages: 0 }, results: [] };
   }
 
-  if (!response.ok) {
-    throw new CharacterError(readCharacterError(body));
+  if (status === 404) {
+    throw characterErrorFromStatus(status, false);
   }
 
   return readCharacterPage(body);
@@ -44,17 +84,10 @@ export const fetchCharacter = async (
   id: string,
   signal: AbortSignal,
 ): Promise<Character | null> => {
-  const response = await fetch(`${charactersUrl}/${id}`, {
-    signal: withTimeout(signal),
-  });
-  const body: unknown = await response.json().catch(() => null);
+  const { status, body } = await requestJson(`${charactersUrl}/${id}`, signal, true);
 
-  if (response.status === 404) {
+  if (status === 404) {
     return null;
-  }
-
-  if (!response.ok) {
-    throw new CharacterError(readCharacterError(body, 'Could not load the character.'));
   }
 
   return readCharacter(body);

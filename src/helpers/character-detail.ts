@@ -4,7 +4,6 @@ import type { CharacterRequest } from '../types';
 import { requestFailure } from './character-request.ts';
 
 const { success, missing } = STATUS;
-const fallbackMessage = 'Could not load the character.';
 
 export const loadCharacter = async (id: string, signal: AbortSignal): Promise<CharacterRequest> => {
   try {
@@ -16,6 +15,6 @@ export const loadCharacter = async (id: string, signal: AbortSignal): Promise<Ch
 
     return { status: success, data: character };
   } catch (caught) {
-    return requestFailure(caught, fallbackMessage);
+    return requestFailure(caught, true);
   }
 };

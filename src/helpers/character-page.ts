@@ -26,17 +26,6 @@ const isCharacterList = (value: unknown): value is Character[] => {
 const isPageCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0;
 
-export const readCharacterError = (
-  data: unknown,
-  fallback = 'Could not load the characters.',
-): string => {
-  if (isRecord(data) && typeof data.error === 'string' && data.error !== '') {
-    return data.error;
-  }
-
-  return fallback;
-};
-
 export const readCharacter = (data: unknown): Character => {
   if (!isCharacter(data)) {
     throw new Error('Could not read the character.');

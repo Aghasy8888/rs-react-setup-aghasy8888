@@ -1,7 +1,9 @@
 export type { About } from './about.ts';
 export type { AboutLink } from './about.ts';
 export type { Character } from './character.ts';
+export type { ErrorKind } from './character.ts';
 export type { CharacterPage } from './character.ts';
+export type { JsonResponse } from './character.ts';
 export type { CharacterPageRequest } from './character.ts';
 export type { CharacterRequest } from './character.ts';
 export type { KeyedResult } from './character.ts';

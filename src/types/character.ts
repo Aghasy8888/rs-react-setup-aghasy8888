@@ -1,4 +1,4 @@
-import type { PAGE_ITEM, STATUS } from '../constants';
+import type { ERROR_KIND, PAGE_ITEM, STATUS } from '../constants';
 
 export interface Character {
   id: number;
@@ -16,6 +16,11 @@ export interface CharacterPage {
   results: Character[];
 }
 
+export interface JsonResponse {
+  status: number;
+  body: unknown;
+}
+
 interface RequestLoading {
   status: typeof STATUS.loading;
 }
@@ -25,8 +30,11 @@ interface RequestReady<T> {
   data: T;
 }
 
+export type ErrorKind = (typeof ERROR_KIND)[keyof typeof ERROR_KIND];
+
 interface RequestFailed {
   status: typeof STATUS.error;
+  kind: ErrorKind;
   message: string;
 }
 

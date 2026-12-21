@@ -20,13 +20,17 @@ export const useKeyedRequest = <T>(
     const controller = new AbortController();
 
     const run = async () => {
-      const result = await loadRef.current(controller.signal);
+      try {
+        const result = await loadRef.current(controller.signal);
 
-      if (controller.signal.aborted || result === null) {
-        return;
+        if (controller.signal.aborted || result === null) {
+          return;
+        }
+
+        setStored({ key, result });
+      } catch {
+        // Ignore
       }
-
-      setStored({ key, result });
     };
 
     void run();
