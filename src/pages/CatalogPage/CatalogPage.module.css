@@ -1,0 +1,40 @@
+.catalogPage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.catalogPage > * {
+  margin: 0;
+}
+
+.catalogBody {
+  display: flex;
+  flex: 1;
+  gap: var(--space-md);
+  min-height: 0;
+}
+
+.catalogList,
+.catalogDetail {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+@media (min-width: 768px) {
+  .catalogList {
+    flex: 1;
+  }
+
+  .catalogDetail {
+    flex: 0 0 16rem;
+  }
+}

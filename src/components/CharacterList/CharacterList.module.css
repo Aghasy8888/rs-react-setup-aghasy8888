@@ -1,0 +1,21 @@
+.characterList,
+.characterListBusy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.characterListBusy {
+  opacity: 0.5;
+}
+
+@media (min-width: 768px) {
+  .characterList,
+  .characterListBusy {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--space-md);
+  }
+}

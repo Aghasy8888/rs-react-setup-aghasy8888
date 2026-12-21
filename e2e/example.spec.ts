@@ -1,9 +1,26 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-// Smoke test — proves the Playwright setup works end-to-end against the built app.
-// Replace / expand with real user-journey specs as you build the app (see TASK.md, Feature 9):
-// paginate the list, open and close a detail view, search, and hit a 404.
-test('app loads and shows the starting heading', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: /character catalog/iu })).toBeVisible();
+const rickSanchez = {
+  id: 1,
+  name: 'Rick Sanchez',
+  status: 'Alive',
+  species: 'Human',
+  gender: 'Male',
+  image: '/favicon.svg',
+};
+
+test('app loads and shows the catalog list', async ({ page }) => {
+  await page.route(/https:\/\/rickandmortyapi\.com\/api\/character\?/u, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ info: { pages: 1 }, results: [rickSanchez] }),
+    });
+  });
+
+  await page.goto('/rs-react-setup-aghasy8888/?page=1');
+
+  await expect(page.getByRole('heading', { name: 'Character Catalog' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Rick Sanchez' })).toBeVisible();
+  await expect(page.getByText('No character selected')).toBeVisible();
 });

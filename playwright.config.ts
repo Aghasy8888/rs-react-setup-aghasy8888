@@ -12,6 +12,7 @@
  * Integrity is checked by scripts/verify-harness.mjs (pre-commit, pre-push, CI).
  * ===================== /AI-COACH-RULES =====================
  */
+/// <reference types="node" />
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
