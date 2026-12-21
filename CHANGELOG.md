@@ -205,3 +205,174 @@
 - **Concepts explained:** The done routing features still match the checked paths after the request-failure changes. The empty `catch` in `useKeyedRequest` swallows a rejection without writing an error result.
 - **TODO:** Testing strategy is still unlogged.
 - **Skills used:** /review
+
+## 2026-12-21 — Unit testing strategy
+
+- **Did:** No test code. Recorded how unit tests will cover the catalog.
+- **Options considered:** RTL screen tests with a stubbed `fetch`; focused helper/hook tests plus a thinner RTL layer; MSW in front of rendered screens; or a mix. Criteria: Feature 8 coverage of routing, pagination, and the detail view; mocked network; user-visible assertions; which edge cases belong in helpers; what stays a Playwright journey. Reading: `docs/README.md` → Vitest / React Testing Library; `docs/TASK.md` Feature 8.
+- **Decision & justification:** A + B + C. "Test routing, pagination, search reset, and detail loading through rendered screens with MSW, and use focused unit tests for validation and parsing edge cases. The screen tests prove the URL and the Outlet; MSW keeps fetch and checks the real request; helper tests lock the edge cases. RTL uses controlled responses, and Playwright still checks those journeys in a real browser against the built app."
+- **Concepts explained:** A screen test renders the route tree and asserts what the user sees. MSW answers `fetch` with a controlled response, so the test can also see which URL was requested. Helper tests cover parsers and param checks without mounting the app. Playwright stays a separate browser check against the built app.
+- **TODO:** Install MSW, start the mock server in the Vitest setup, and write the first screen test for the catalog list.
+- **Skills used:** /log-decision
+
+## 2026-12-21 — Install MSW
+
+- **Did:** Student added `msw` `^3.0.12` as a devDependency and updated `pnpm-lock.yaml`. No handlers, no mock server, and no new tests yet. `vitest.setup.ts` still only loads jest-dom.
+- **Options considered:** None new. MSW was already chosen as the network mock for screen tests.
+- **Decision & justification:** Already logged. Screen tests will answer `fetch` through MSW.
+- **Concepts explained:** Installing the package does not intercept requests. Vitest still needs a Node mock server, handlers for the character API, and a start/reset/stop cycle in the setup file.
+- **TODO:** Start the MSW server from `vitest.setup.ts`, add a default character-list handler, then write the first catalog screen test.
+- **Skills used:** /review
+
+## 2026-12-21 — MSW server for Vitest
+
+- **Did:** Student added `src/mocks` with default Rick and Morty fixtures, list and detail handlers, and a Node `setupServer`. `vitest.setup.ts` starts the server with `onUnhandledFrame: 'error'`, resets handlers after each test, and closes it after the run. `pnpm test`, lint, format, and typecheck passed. The smoke test still only asserts the heading. `vitest.setup.ts` and `src/mocks/` were not staged.
+- **Options considered:** None new. The mock server follows the logged MSW decision.
+- **Decision & justification:** Already logged. Screen tests answer `fetch` through MSW.
+- **Concepts explained:** The list handler returns the default page for `page=1`. Any other page returns 404, which the app treats as an overflow and resets to page 1. A later pagination test will need a handler that can return page 2.
+- **TODO:** Stage `vitest.setup.ts` and `src/mocks/`. Then write the first screen test: render `/?page=1`, wait for the mocked names, and assert that no character is selected.
+- **Skills used:** /review
+
+## 2026-12-21 — First catalog screen test
+
+- **Did:** Student staged the MSW setup and replaced the smoke test. `App.test.tsx` renders `/?page=1`, waits for the Rick Sanchez link, and asserts that No character selected is on screen. The default fixtures now have two pages: page 1 is Rick and Morty, page 2 is Summer. `pnpm test`, lint, format, and typecheck passed.
+- **Options considered:** None new. This follows the logged screen-test strategy.
+- **Decision & justification:** Already logged. Screen tests prove the URL and the list with MSW.
+- **Concepts explained:** `findByRole` waits for the mocked list. The first test covers routing and the unselected catalog. Pagination and the detail `Outlet` are still untested.
+- **TODO:** Add a screen test that moves from page 1 to page 2 and asserts the new names and that the visible page matches.
+- **Skills used:** /review
+
+## 2026-12-21 — Pagination screen test
+
+- **Did:** Student added a pagination test in `App.test.tsx`. It renders `/?page=1`, clicks Next, waits for Summer Smith, asserts that Rick and Morty are gone, checks `aria-current="page"` on 2, Previous enabled, Next disabled, and a `SearchProbe` showing `page=2`. `pnpm test`, lint, format, and typecheck passed.
+- **Options considered:** None new. This follows the logged screen-test strategy.
+- **Decision & justification:** Already logged. Screen tests prove pagination and the URL.
+- **Concepts explained:** The probe reads `useSearchParams` inside the same `MemoryRouter`, so the test can see the query the controls wrote. Search reset and the detail `Outlet` are still untested.
+- **TODO:** Add a screen test that searches from page 2 and asserts that the URL becomes `page=1` with that search, and that the filtered names appear.
+- **Skills used:** /review
+
+## 2026-12-21 — Search reset screen test
+
+- **Did:** Student added a search test in `App.test.tsx`. It opens `/?page=2`, types `rick`, submits Search, waits for Rick Sanchez, asserts that Summer Smith is gone, and checks that the probe query has `page=1` and `search=rick`. The pagination assertion now selects the current page with `[aria-current="page"]`. `pnpm test`, lint, format, and typecheck passed.
+- **Options considered:** None new. This follows the logged screen-test strategy.
+- **Decision & justification:** Already logged. Screen tests prove search reset and the URL.
+- **Concepts explained:** Submitting search writes `search` and `page=1` together. The detail `Outlet` is still untested.
+- **TODO:** Add a screen test that opens a character from the list, waits for the detail fields, then closes it and checks that page and search stay in the query.
+- **Skills used:** /review
+
+## 2026-12-21 — Detail screen test
+
+- **Did:** Student added a detail test in `App.test.tsx`. It delays the character request, opens Summer Smith from `/?page=2`, asserts Loading…, the detail fields, and that the list link stays. Close returns to No character selected and keeps `page=2`. `pnpm test`, lint, format, and typecheck passed. Coverage is statements 72.51%, lines 72.97%, branches 60.09%, functions 70.66%. Statements and lines are still below 80%.
+- **Options considered:** None new. This follows the logged screen-test strategy.
+- **Decision & justification:** Already logged. Screen tests prove detail loading and close.
+- **Concepts explained:** `server.use` replaces one handler for a single test. `afterEach` resets handlers. About, 404, helper edge cases, and the coverage bar are still open.
+- **TODO:** Raise coverage to the thresholds. Remaining gaps include About, 404, helper parsers, and error mapping.
+- **Skills used:** /review
+
+## 2026-12-21 — Routing, helper tests, and coverage
+
+- **Did:** Student added `App.routing.test.tsx` for About, 404 routes, a missing character, an invalid page, list/detail load errors, and an empty search. Helper tests cover error mapping, parsers, page params, overflow reset, and pagination windows. The detail test now opens Rick from `/?page=1&search=rick` and checks that Close keeps both query values. `pnpm test` passed 29 tests. Coverage is statements 94.15%, lines 94.29%, branches 88.26%, functions 94.66%. Lint, format, and typecheck passed.
+- **Options considered:** None new. This follows the logged mix of screen tests and helper tests.
+- **Decision & justification:** Already logged. Screen tests prove routing; helper tests lock the edge cases.
+- **Concepts explained:** Feature 8 needs routing, pagination, detail, a mocked network, and coverage at the thresholds. Those unit-test bars are now met. Playwright journeys are still open.
+- **TODO:** Decide E2E scope and structure, then write the Playwright journeys against the built app.
+- **Skills used:** /review
+
+## 2026-12-21 — E2E structure
+
+- **Did:** No Playwright specs yet. Recorded how the end-to-end files will be organized.
+- **Options considered:** One spec file with inline selectors; one spec file per journey; shared page-object helpers plus specs. Criteria: Feature 9 journeys; role-based locators; whether helpers hide the user steps; how `page.goto` reaches the Vite base path. Reading: `docs/README.md` → Playwright; `docs/TASK.md` Feature 9; `e2e/example.spec.ts`.
+- **Decision & justification:** B — one spec file per journey. "One spec file per journey keeps each user path visible from start to finish without adding unnecessary abstraction."
+- **Concepts explained:** Each spec owns one user path from the first navigation to the last assertion. The journeys Feature 9 names are pagination, open and close a detail, search, and 404.
+- **TODO:** Confirm the spec file list, make `page.goto` hit the built app under `/rs-react-setup-aghasy8888/`, then write the first journey.
+- **Skills used:** /log-decision
+
+## 2026-12-21 — E2E journeys
+
+- **Did:** No Playwright specs yet. Recorded which journeys Playwright will cover.
+- **Options considered:** The four Feature 9 journeys only, or also empty search and a missing character id. Criteria: Feature 9's named journeys; what Vitest already covers; keeping E2E on user-visible behavior.
+- **Decision & justification:** Four spec files. "e2e/pagination.spec.ts — paginating the list; e2e/detail.spec.ts — opening and closing a detail view; e2e/search.spec.ts — searching; e2e/not-found.spec.ts — hitting a 404. Empty search and a missing character id stay in Vitest. Playwright covers the four journeys Feature 9 names."
+- **Concepts explained:** Feature 9 names pagination, detail, search, and 404. Cases already covered by unit tests can stay there.
+- **TODO:** Make `page.goto` hit the built app under `/rs-react-setup-aghasy8888/`, then write `e2e/pagination.spec.ts`.
+- **Skills used:** /log-decision
+
+## 2026-12-21 — Pagination Playwright journey
+
+- **Did:** Student pointed the smoke test at `/rs-react-setup-aghasy8888/?page=1` and added `e2e/pagination.spec.ts`. The pagination spec intercepts the character list API, opens page 1, clicks Next, and asserts that Summer Smith appears and Rick Sanchez leaves. The routing unit tests now split the list and detail errors and assert `page=1` after an invalid page. `pnpm e2e` passed 2 tests.
+- **Options considered:** None new. The spec follows the logged one-file-per-journey decision.
+- **Decision & justification:** Already logged. Playwright covers paginating the list.
+- **Concepts explained:** `page.goto` needs the Vite base path. `page.route` can answer the list request inside the browser test. The current page 2 marker is a span, so the spec checks that the Page 2 link is gone.
+- **TODO:** Write `e2e/detail.spec.ts` for opening and closing a detail view.
+- **Skills used:** /review
+
+## 2026-12-21 — Detail Playwright journey
+
+- **Did:** Student added `e2e/detail.spec.ts`. It opens `/?page=1&search=rick`, waits for the Rick Sanchez link, opens that character, asserts Status, Species, Gender, that the list link stays, and that the URL is `/1?page=1&search=rick`. Close returns to No character selected and keeps `?page=1&search=rick`. The pagination spec now uses the live API and asserts Aqua Morty and `?page=2`. Playwright config sets `workers: 1` and `retries: 2`. Lint, format, and typecheck passed. `pnpm e2e` was not reliably green: one run marked pagination flaky and still exited 0; a later run failed the detail spec on every retry. Failure snapshots showed the catalog list, then "Couldn't reach the server...". A direct request to the character API returned HTTP 429.
+- **Options considered:** None new for the detail journey itself. The spec follows the logged one-file-per-journey decision. How Playwright gets character data is still open: live API, or answering the list and detail requests inside the test.
+- **Decision & justification:** Already logged for the detail journey. Playwright covers opening and closing a detail view. Network source for E2E is still unresolved.
+- **Concepts explained:** Feature 9 needs the journeys to pass headlessly against the built app. Role locators and URL checks match that bar when the names actually appear. A live API that refuses requests can leave the list empty, so the same spec can fail even when the UI logic is right. The smoke test only waits for the heading, so it can pass while the list is in an error state.
+- **TODO:** Decide how E2E gets character data so `pnpm e2e` can pass without depending on a refused live API. Then write `e2e/search.spec.ts`.
+- **Skills used:** /review, /e2e-review
+
+## 2026-12-21 — E2E review fixes
+
+- **Did:** Student made the three Playwright specs answer the character API with `page.route` fixtures. Pagination returns Rick and Morty on page 1 and Summer on page 2. Detail returns Rick for the list and for `/character/1`. The smoke test now waits for the Rick Sanchez link and No character selected. `playwright.config.ts` is back to CI-only retries and the default worker count. Lint, format, and typecheck passed. `pnpm e2e` passed 3 tests on two consecutive runs.
+- **Options considered:** Live API versus answering list and detail requests inside the test. Criteria: Feature 9 must pass headlessly; whether a run depends on the live API; what E2E should prove beyond the mocked unit tests; how many requests four journeys make.
+- **Decision & justification:** Student implemented answering the requests inside each spec. Reason logged in the next entry.
+- **Concepts explained:** `page.route` can fulfill the built app's `fetch` calls before they leave the browser. Pagination, detail, and the smoke test now assert names that the fixtures return. Search and 404 journeys are still unwritten.
+- **TODO:** Give a one-line reason for answering the character API inside the Playwright specs. Then write `e2e/search.spec.ts`.
+- **Skills used:** /review, /e2e-review
+
+## 2026-12-21 — E2E network source
+
+- **Did:** Recorded why the Playwright specs answer the character API. No new spec files yet.
+- **Options considered:** Live API versus answering list and detail requests inside each spec. Criteria: Feature 9 must pass headlessly; whether a run depends on the live API; what E2E should prove beyond the mocked unit tests; how many requests four journeys make. Reading: `docs/TASK.md` Feature 9; Playwright link in `docs/README.md`.
+- **Decision & justification:** Answer the character API in each spec. "I answer the character API in each spec so the journey stays readable and pnpm e2e still passes when the live API refuses requests."
+- **Concepts explained:** The spec still drives the built app in the browser. `page.route` only replaces the character responses those journeys need.
+- **TODO:** Write `e2e/search.spec.ts` for the search journey.
+- **Skills used:** /log-decision
+
+## 2026-12-21 — Search Playwright journey
+
+- **Did:** Student added `e2e/search.spec.ts`. It answers the list API, opens `/?page=2`, waits for Summer Smith, fills Name with `rick`, submits Search, waits for Rick Sanchez, asserts Summer is gone, and checks the URL is `/?page=1&search=rick`. Lint, format, and typecheck passed. `pnpm e2e` passed 4 tests on two consecutive runs.
+- **Options considered:** None new. The spec follows the logged one-file-per-journey and answer-the-API decisions. Empty search stays in Vitest.
+- **Decision & justification:** Already logged. Playwright covers searching.
+- **Concepts explained:** Starting on page 2 makes the search reset visible. The route handler returns Summer when `name` is absent and Rick when `name` is `rick`. Role locators cover the search box and the Search button.
+- **TODO:** Write `e2e/not-found.spec.ts` for hitting a 404.
+- **Skills used:** /review, /e2e-review
+
+## 2026-12-21 — 404 Playwright journey
+
+- **Did:** Student added `e2e/not-found.spec.ts`. It opens `/does-not-exist` under the Vite base, asserts Page not found and Back to the catalog, then follows that link and checks the catalog heading, the Rick Sanchez link, No character selected, and `/?page=1`. The list request after returning is answered with a Rick fixture. Lint, format, and typecheck passed. `pnpm e2e` passed 5 tests on two consecutive runs. `pnpm test` passed 30 tests. Coverage is statements 94.15%, lines 94.29%, branches 88.26%, functions 94.66%.
+- **Options considered:** None new. The spec follows the logged journeys. A missing character id stays in Vitest.
+- **Decision & justification:** Already logged. Playwright covers hitting a 404.
+- **Concepts explained:** An unknown path under the base URL reaches the React 404 page on localhost preview. Returning to the catalog mounts the list again, so that request needs a fixture.
+- **TODO:** Stage `e2e/not-found.spec.ts`. Then deploy the catalog with an SPA fallback and put the live link in the PR. Nested URLs on the current GitHub Pages site still 404, and the published app is still the Task 1 Weather Dashboard.
+- **Skills used:** /review, /e2e-review
+
+## 2026-12-21 — Course Pages deploy
+
+- **Did:** No app code. Recorded how the catalog will be published.
+- **Options considered:** The existing course Pages workflow on `main`; a manual `gh-pages` publish of `dist`; another host. Criteria: live link for the PR; nested URLs and reloads; keeping earlier module deploys; matching the public base path. Reading: `docs/TASK.md` technical requirement 5; `main` README → Deploy a static module to GitHub Pages.
+- **Decision & justification:** Use the existing course Pages workflow. "I’ll use the existing course Pages workflow because it publishes Routing under /routing/ while preserving the previously deployed modules, without needing a separate deployment workflow."
+- **Concepts explained:** CI must succeed before Pages deploys. The workflow rebuilds with `--base` ending in `/routing/` and copies the routing `index.html` to `404.html`. The public catalog URL is `/rs-react-setup-aghasy8888/routing/`. Local preview and Playwright still use the Vite `base` in `vite.config.ts`.
+- **TODO:** Decide how Vite `base`, `BrowserRouter` `basename`, and the Playwright `goto` paths will match both local preview and the deployed `/routing/` URL. Then get CI green and push.
+- **Skills used:** /log-decision
+
+## 2026-12-21 — Router basename from Vite base
+
+- **Did:** No app code yet. Recorded how the router will follow Vite’s base.
+- **Options considered:** Hardcode `/rs-react-setup-aghasy8888/routing/` everywhere; keep the local preview base and read `import.meta.env.BASE_URL` in the router; keep two explicit bases. Criteria: Playwright on preview; deployed `/routing/` assets and nested reloads; trailing slash on the basename. Reading: `docs/TASK.md` technical requirement 5; `main` README deploy section.
+- **Decision & justification:** Keep the current local base for preview and CI, and set the router basename from Vite. "I’ll keep the current local base for preview and CI, and set BrowserRouter’s basename from import.meta.env.BASE_URL, so the router and asset URLs stay aligned with Vite’s base in both environments without maintaining separate hardcoded paths."
+- **Concepts explained:** Vite writes the active `base` into `import.meta.env.BASE_URL` at build time. A Pages build with `--base=.../routing/` therefore gives the router that same prefix, while local preview keeps `/rs-react-setup-aghasy8888/`.
+- **TODO:** Set `BrowserRouter` `basename` from `import.meta.env.BASE_URL` in `src/main.tsx`. Leave Vite `base` and the Playwright paths unchanged. Then run `pnpm e2e`.
+- **Skills used:** /log-decision
+
+## 2026-12-21 — Basename wired to Vite base
+
+- **Did:** Student set `BrowserRouter` `basename` to `import.meta.env.BASE_URL` in `src/main.tsx`. Vite `base` and the Playwright paths stayed `/rs-react-setup-aghasy8888/`. Lint, format, and typecheck passed. `pnpm e2e` passed 5 tests. A local `pnpm build --base=/rs-react-setup-aghasy8888/routing/` wrote asset URLs and a router basename under `/rs-react-setup-aghasy8888/routing/`.
+- **Options considered:** None new. This follows the logged basename decision.
+- **Decision & justification:** Already logged. The router reads Vite’s base at build time.
+- **Concepts explained:** Local preview still serves `/rs-react-setup-aghasy8888/`. The Pages workflow’s `--base` rewrite is what puts `/routing/` into both the assets and `BASE_URL`.
+- **TODO:** Confirm GitHub Pages source is GitHub Actions. Commit and push so CI can run. After a successful Pages deploy, open the `/routing/` URL, reload a nested route, and put that link in the PR.
+- **Skills used:** /review
