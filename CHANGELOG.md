@@ -1,1 +1,177 @@
 # Decision log — Mini-shop (Task 3)
+
+## 2026-12-24 — Roadmap for the Mini-shop
+
+- **Did:** No app code. Read `docs/TASK.md` and agreed a roadmap of 29 small steps covering Features 1–9, the deploy, and the pull request. The student writes all the code; the assistant coaches, reviews, and keeps this log.
+- **Options considered:** None yet. The decision points are placed in the roadmap just before the step that needs them.
+- **Decision & justification:** Unresolved (not student's call) — no decision point has been asked yet. State library, store shape, product source, router, Context vs store, persistence, unit testing strategy, and E2E scope are all open.
+- **Concepts explained:** The course Pages workflow publishes this branch under `/state-management/` after a green CI run. All modules on the same `github.io` origin share `localStorage` and one `404.html`.
+- **TODO:** Run the starter's unit tests, coverage, and E2E as a baseline. Then sketch the components and where each piece of state lives. The Zustand links in `docs/state-management.md` return 404; the current pages are under `https://zustand.docs.pmnd.rs/learn/`.
+
+## 2026-12-24 — Baseline on the untouched starter
+
+- **Did:** No app code. Student installed Playwright's Chromium and ran the starter's checks. `pnpm coverage` passed 1 test with 100% on every metric (`App.tsx` is the only measured file). `pnpm e2e` built the app and passed 1 test against the preview.
+- **Options considered:** None. This step has no design choice.
+- **Decision & justification:** Unresolved (not student's call) — no decision point in this step.
+- **Concepts explained:** Coverage counts every file in `src/`, including files no test imports, so the percentage drops when untested code is added. `src/main.tsx` is excluded from coverage.
+- **TODO:** Student explains what an E2E run can catch that the unit tests miss. Then sketch the screens, components, and state before any code.
+
+## 2026-12-24 — App sketch
+
+> Reopened on 2026-12-25: a course curator said the shop may also be a single page. Two screens were chosen again, for new reasons. See "Navigation requirement clarified" and "Screens and hash URLs" below.
+
+- **Did:** No app code. Student sketched the shop before choosing tools.
+  - Screens: Products (`/`) and Cart (`/cart`). The header (shop name, links, theme switch) and the cart summary are visible on both.
+  - Components: `RootLayout`, `ThemeSwitch`, `CartSummary`, `ProductsPage`, `ProductCard`, `CartPage`, `CartItem`.
+  - Changing state: theme, products request, cart items, current screen (the URL).
+  - Calculated, not stored: item count, row total, cart total, and whether the cart or product list is empty.
+  - Cart behavior: adding a product already in the cart raises its quantity by 1. The − button is disabled at 1, and only Remove deletes a row.
+  - Products request: loading, failed (short message and "Try again"), empty, or loaded. The header and cart summary stay usable in all four.
+- **Options considered:** One screen or several. Criteria: what "persists across navigation" in Feature 4 of `docs/TASK.md` requires.
+- **Decision & justification:** Two screens. "Feature 4 needs at least two screens, because the summary must persist across navigation."
+- **Concepts explained:** For each piece of state, listing who reads it separately from who changes it, before deciding where it lives.
+- **TODO:** Record why the products come from FakeStore API rather than a local `products.json`. Decide the state library, then where the products request lives. What a unit test misses that an E2E run catches is still to be explained; revisit at the testing decisions.
+
+## 2026-12-24 — Cart item shape
+
+- **Did:** No app code. Recorded what one cart item holds.
+- **Options considered:** Product id and quantity, with the product looked up when needed; or a copy of the product's fields and the quantity. The student reached this in the sketch, ahead of the store shape step.
+- **Decision & justification:** A copy of `id`, `title`, `price` and `image`, plus the quantity. "The cart summary is on every screen and the cart is restored after a reload (Feature 7). With the copy, the total shows immediately, even if the products request is slow or fails."
+- **Concepts explained:** None new. The follow-up question is what the cart shows when a product's price changes after it was added.
+- **TODO:** Finish the store shape after the library choice: where the products request lives, and which selectors the components need.
+
+## 2026-12-24 — State library
+
+> Superseded on 2026-12-25: the student changed the library to Redux Toolkit. See "State library changed to Redux Toolkit" below.
+
+- **Did:** No app code. Recorded the state library.
+- **Options considered:** Redux Toolkit or Zustand. Criteria: structure and setup for "add to cart", how `CartSummary` subscribes to only the count and total, immutable updates and what an accidental mutation looks like, persistence for Feature 7, testing and resetting the store. The pairing with Task 4 was stated (Redux Toolkit → RTK Query, Zustand → TanStack Query). Reading: getting started, updating state, selectors, and testing pages of both libraries.
+- **Decision & justification:** Zustand. "This shop's global state is small: the store and its actions fit in one file, there is no provider, and the built-in `persist` middleware covers saving the cart (Feature 7)." On Redux Toolkit: "Its best argument is safety: Immer prevents accidental mutations [...] With Zustand, the cart types will be readonly, so TypeScript rejects `item.quantity += 1` before it runs. That leaves Redux Toolkit with more setup and no built-in way to save the cart."
+- **Concepts explained:** A component re-renders when the value its selector returns changes. An action selected on its own keeps the same reference, but calling the store hook without a selector subscribes to the whole store. `readonly` is a compile-time check only.
+- **TODO:** Student's prediction, to check with the Profiler: clicking "Add to cart" re-renders only `CartSummary`, and not `RootLayout`, `ThemeSwitch`, `ProductsPage` or any `ProductCard`. The persistence approach is still confirmed in its own step.
+- **Correction (same day):** Student withdrew the "fit in one file" reason. With slices the store becomes three small files: one per slice and one that combines them. The choice stays, because there is still no provider and `persist` is still built in.
+
+## 2026-12-24 — Product source
+
+- **Did:** No app code. Recorded where the products come from.
+- **Options considered:** FakeStore API or a local `products.json`, the two sources suggested in `docs/TASK.md`.
+- **Decision & justification:** FakeStore API. "A real request makes the loading and error states in the sketch real, and Task 4's query library needs a real API to work with."
+- **Concepts explained:** None new.
+- **TODO:** Finish the store shape: where the products request lives, how the cart items are stored, and what each component selects.
+- **Correction (2026-12-25):** Student pointed out that Task 4 is a separate app, so the second reason does not apply. The course's `queries` branch confirms it: Task 4 is a GitHub explorer with its own API. The first reason, real loading and error states, does not depend on Task 4. The criterion "what Task 4 replaces" in the first store shape entry was the assistant's and was wrong for the same reason. What carries over to Task 4 is the library pairing, not this app's code.
+
+## 2026-12-24 — Store shape
+
+> Superseded on 2026-12-25 by "Store shape for Redux Toolkit" below. The array for cart items stays.
+
+- **Did:** No app code. Recorded where the products live, how cart items are stored, and what each component selects.
+  - `CartSummary`: the item count and the total, with two separate selectors.
+  - `ProductsPage`: the products request, and the load action for "Try again".
+  - `ProductCard`: the `add` action.
+  - `CartPage`: the items and the total.
+  - `CartItem`: the change quantity and remove actions; its item comes as a prop.
+  - `RootLayout` and `ThemeSwitch`: nothing from this store.
+- **Options considered:** Products in the same store as the cart, in their own store, or in `ProductsPage` through a hook. Cart items as an array or as an object keyed by product id. Criteria: the wording of `docs/TASK.md`, returning to Products after visiting Cart, what gets saved to `localStorage`, what Task 4 replaces, finding an item, row order, and re-renders when one row changes. Reading: Choosing the state structure (React), and the Zustand pages on slices, preventing re-renders, and `persist`.
+- **Decision & justification:** One store with a products slice and a cart slice. "The list is still in the store, so it shows immediately. Kept in ProductsPage, it would load again on every visit." A separate products store "lost because that saves only one line and moves away from the task's wording." Cart items are an array "because it keeps the order in which they were added"; an object sorts number keys. Pressing + re-renders the other rows too, "but that is cheap for so few rows, so I'm not adding memo."
+- **Concepts explained:** A selector that returns a new object on every read never looks unchanged, so the component keeps re-rendering; student reported "Maximum update depth exceeded" in a test. `readonly` fields do not protect the array, so the array and the `items` property have to be readonly too.
+- **TODO:** Student explains one cart update from click to screen without notes. Install Zustand and write the typed store. Student plans `persist` with `partialize` so only the cart items are saved; confirm it in the persistence step.
+
+## 2026-12-24 — Typed store
+
+> Superseded on 2026-12-25 by "Typed store with Redux Toolkit" below. This version was never committed.
+
+- **Did:** Student installed `zustand` `^5.1.1` and wrote the store: `Product`, `CartItem` and a generic `RequestState` union in `src/types`, a cart slice with `items` and `add`, a products slice with its starting state, and `useShopStore`, which combines them. Types, lint, format and the production build passed. Adding A, B, A gave quantities 2 and 1 in that order, and earlier states were not changed. Coverage is 6.25% of statements because the store has no tests yet.
+- **Options considered:** None new. The code follows the logged library and store shape decisions.
+- **Decision & justification:** Already logged. One store with two slices, and cart items in an array.
+- **Concepts explained:** A discriminated union allows `data` only on success and `message` only on error. TypeScript checks that the required fields exist, but it does not remove extra fields at runtime, so spreading a product copies everything the API sent.
+- **TODO:** `add` stores every field of the object it receives, while the logged cart item has only `id`, `title`, `price`, `image` and `quantity`; student decides where the extra fields are dropped. Student explained a cart update from click to screen: the action runs, the store updates immutably, the subscribed components re-render, and the total is recalculated. In that explanation + calls `add`, while the logged selection for `CartItem` is a change quantity action; student settles which one in the cart actions step. No store tests yet, so CI fails on coverage until they exist.
+
+## 2026-12-25 — Load the products
+
+> Superseded on 2026-12-25 by "Load the products with RTK Query" below. This version was never committed.
+
+- **Did:** Student wrote the products request. `requestJson` adds a 10-second timeout and reads the body as `unknown`, `readProducts` checks its shape, and `loadProducts` returns a success or error state. The slice got `requestProducts(signal)`, and `useProducts` starts it from an effect. `add` now copies only `id`, `title`, `price` and `image`. Types, lint, format and the existing unit test passed. Checked outside the project: the real API returned 20 products; HTTP 500, HTTP 429, offline, a body that is not JSON, a malformed product and a timeout each ended in `error` with a message; leaving the page kept `loading`; coming back after a success sent no new request.
+- **Options considered:** Drop the extra API fields when the response arrives or inside `add`; how to know a request is needed; how to handle `StrictMode` running the effect twice; which failures end in `error`. Reading: Using Fetch (MDN), and the student's own request code from Task 2.
+- **Decision & justification:** Chosen in the code; the student's reasons are still owed. Extra fields are dropped inside `add`. A request starts only while the status is `loading`. In `StrictMode` two requests start and the cleanup aborts the first. A response that is not OK, a network failure, a timeout, and invalid data all end in `error`.
+- **Concepts explained:** An effect cleanup that aborts the request makes the second `StrictMode` run safe, because the aborted response is ignored.
+- **TODO:** Student gives a one-line reason for each choice above. "Try again" needs a design: nothing sets the status back to `loading` after an error yet, so calling `requestProducts` again would leave the error on screen until the response arrives. Next is the product list UI.
+
+## 2026-12-25 — State library changed to Redux Toolkit
+
+- **Did:** No app code yet. Student replaced the Zustand decision before the store had any UI or tests. `src/store`, `src/hooks/use-products.ts` and the slice types in `src/types/shop.ts` depend on Zustand and will be rewritten. `src/api`, `src/helpers`, `src/constants`, `Product`, `CartItem` and `RequestState` do not depend on it.
+- **Options considered:** Redux Toolkit or Zustand, for the second time, with the same criteria and reading as the first decision. The pairing with Task 4 was stated then (Redux Toolkit → RTK Query, Zustand → TanStack Query).
+- **Decision & justification:** Redux Toolkit. "I changed my decision and want to have learning path with redux toolkit and redux toolkit query."
+- **Concepts explained:** None new.
+- **TODO:** Student answers the two arguments they made against Redux Toolkit in the first decision: more setup, and no built-in way to save the cart. Store shape, typed store and product loading are redone for Redux. The screens, cart item shape, product source and cart behavior stay as logged. The plan to use Zustand's `persist` no longer applies, so the persistence step is fully open again.
+
+## 2026-12-25 — Redux Toolkit: the two arguments against it
+
+- **Did:** No app code. Student answered the two arguments they had made against Redux Toolkit in the first decision.
+- **Options considered:** The same two libraries. The question was whether "more setup" and "no built-in way to save the cart" still count against the new choice.
+- **Decision & justification:** Redux Toolkit stays, with RTK Query for the products. On setup: "I write the store, provider and typed hooks once. After that, each feature is one more slice [...] For a shop this small Zustand needs less code, but I'm choosing for a project that could grow." On saving the cart: "Feature 7 saves one small array, and Zustand's `persist` doesn't check the saved data either, so I'd write that check with both libraries."
+- **Concepts explained:** RTK Query does not repeat a failed request by default. "Try again" is the student's button calling `refetch()`.
+- **TODO:** The persistence approach is still decided in its own step.
+
+## 2026-12-25 — Store shape for Redux Toolkit
+
+- **Did:** No app code. Student decided where the products request lives, how cart items are stored, and what each component selects and dispatches.
+  - `CartSummary`: selects the count and the total with two selectors; dispatches nothing.
+  - `ProductsPage`: gets the list, loading and error from `useGetProductsQuery()`; "Try again" calls `refetch()`.
+  - `ProductCard`: selects nothing; dispatches `add(product)`.
+  - `CartPage`: selects the items and the total; dispatches nothing.
+  - `CartItem`: selects nothing, its item is a prop; dispatches `changeQuantity({ id, quantity })` and `remove(id)`.
+  - `RootLayout` and `ThemeSwitch`: neither.
+- **Options considered:** Products in a slice, in `ProductsPage` through a hook, or in an RTK Query API slice. Cart items as an array, an object keyed by id, or Redux Toolkit's entity adapter. Criteria: which earlier reasons still hold, how much of the existing request code stays, what to learn here and what in Task 4, keeping the added order, and finding, updating and removing one item. Reading: App structure, Immer in reducers, entity adapter, `useSelector`, RTK Query overview, and the Redux style guide (found by the student).
+- **Decision & justification:**
+  - Products: an RTK Query API slice. "RTK Query keeps its data inside the Redux store" and "the list is still there when I come back from Cart." A products slice with a thunk "was the closest alternative, but I'd have to write the status, retry and caching by hand." This task covers "slices, Immer, selectors and partial updates with the cart, plus one simple query"; cache time, invalidation, pagination and cached details are left for Task 4.
+  - Cart items: an array, because it keeps the added order. The entity adapter "helps with large collections, but a cart is a short flat list even in a big shop. It would also give me two structures to check when I load a saved cart."
+- **Concepts explained:** In a slice reducer `item` is an Immer draft, so `item.quantity += 1` builds a new state; the same line in a component, selector or thunk is a real mutation. `useSelector` compares results with `===`. The student's answers were tested outside the project: a mutation outside a reducer throws, the cache time is 60 seconds by default, and aborting the query in an effect cleanup under `StrictMode` leaves it failed with "Aborted". One detail was corrected: a selector that returns a new object re-renders after every action that changes any state, not after an action that changes nothing.
+- **TODO:** `loadProducts` returns `{ status, data }` or `{ status, message }`, but `queryFn` has to return `data` or `error`. Returned as it is, a failure ends as a successful query with no data, and TypeScript rejects it; student decides what changes when loading the products. While "Try again" is running, `isLoading` is true but `error` still holds the old message; handle it in the product list. This entry settles that + and − use `changeQuantity`, not `add`.
+
+## 2026-12-25 — Store creation and cart selectors
+
+- **Did:** No app code yet. Student decided how the store is created and where the cart selectors live, before writing the Redux store.
+- **Options considered:** One exported store, or a function that creates a store. Cart selectors inside `createSlice`, or separate functions that take the whole state. Criteria: how each test starts with an empty cart, where a saved cart could enter, who needs to know where the cart sits in the state, and what a selector test has to pass in. Reading: TypeScript quick start, `createSlice`, Writing tests, and Deriving data with selectors (Redux).
+- **Decision & justification:**
+  - Store: a function, `setupStore(preloadedState)`. "Each test gets its own store, and the app calls the function once, in `main.tsx`. One exported store was the alternative, but all tests would share the same cart and I'd have to reset it by hand."
+  - Selectors: inside `createSlice`. "They belong next to the state they read [...] Separate functions were the alternative, but each one would repeat `state.cart` and need the type of the whole state." The root reducer uses `[cartSlice.reducerPath]` as its key, "so the two can't get out of step." A selector that needs both the cart and the products would be a separate function, "because it belongs to neither slice"; the shop has none.
+  - Products query: `queryFn` calls `loadProducts(signal)` and turns the result into `{ data }` on success or `{ error }` on failure.
+- **Concepts explained:** The products cache lives in the store, so a new store starts with an empty cache as well as an empty cart (tested outside the project). A saved cart passed to `setupStore` goes into the state without any check, so the check has to run before that call.
+- **TODO:** Student writes the typed store. Student explains why `item.quantity += 1` compiles in the reducer although `quantity` is `readonly` in `CartItem`. The Zustand version is not committed yet.
+
+## 2026-12-25 — Typed store with Redux Toolkit
+
+- **Did:** Student replaced `zustand` with `@reduxjs/toolkit` and `react-redux`, deleted the old store files and `use-products.ts`, and wrote the Redux store: a cart slice with `add` and the count and total selectors, `rootReducer`, `setupStore(preloadedState)`, `useAppSelector` and `useAppDispatch`, and the `Provider` in `src/main.tsx`. Types, lint, format, the starter's unit test and the production build passed. Checked against the student's store: adding A, B, A gave quantities 2 and 1 in that order, each item had only the five logged fields, earlier states were not changed, and a second store started empty. Coverage is 1.53% of statements because the store has no tests yet.
+- **Options considered:** Commit the unused Zustand version first as a safe point, or leave it out of the history. The rest of the code follows the logged decisions.
+- **Decision & justification:** The Zustand version was not committed, "because it was never used and I didn't want it in the history. The change of library is explained in CHANGELOG.md."
+- **Concepts explained:** `setupStore` needs the type of the whole state as its parameter. Taking that type from the store it returns is a circular reference; the student takes it from `rootReducer` instead.
+- **TODO:** Student explains why `item.quantity += 1` compiles in the reducer although `quantity` is `readonly` in `CartItem`. Next is loading the products with RTK Query: what `loadProducts` returns, what the query's `error` holds, where extra API fields are dropped, and what one malformed product does to the list. CI fails on coverage until the store has tests.
+
+## 2026-12-25 — Load the products with RTK Query
+
+- **Did:** Student wrote `shopApi` with one `getProducts` query and connected its reducer and middleware to the store. The approach changed from the logged plan: `fetchBaseQuery` with a 10-second timeout replaces `queryFn` with `loadProducts`, so `requestJson`, `loadProducts`, `ApiError`, `STATUS`, `ERROR_KIND` and `RequestState` were deleted. `validateStatus` accepts a response only if it is OK and `isProductList` passes. `productsErrorMessage` turns the query's error into a message. Types, lint, format, the starter's unit test and the production build passed. Checked against the student's store: the real API returned 20 products; HTTP 500, offline, a timeout, a body that is not JSON and a malformed product each ended in `error` with a message; `StrictMode` sent one request; leaving the page during the request and coming back sent no second one.
+- **Options considered:** What the request function returns, what the query's `error` holds, where the extra API fields are dropped, and what one malformed product does to the list. Reading: RTK Query tutorial, `queryFn`, RTK Query with TypeScript.
+- **Decision & justification:** Chosen in the code, with the student's reasons added afterwards.
+  - `fetchBaseQuery` replaced `queryFn`: "It now sends the request, checks the status, reads the JSON, stops after my 10-second timeout and returns a typed error."
+  - The store keeps RTK Query's error, and the message is worked out from it. With only the message, "I would lose the status, so the code couldn't tell a 429 from a timeout, and changing the wording would mean changing what's in the store."
+  - Extra API fields are dropped in `add`. Otherwise "`description`, `category` and `rating` would be saved with every cart item, although the cart never uses them."
+  - One malformed product fails the whole list. If it were skipped, "nobody would notice, because the shopper would see 19 products and no error, and neither would I."
+- **Concepts explained:** Student explained why `item.quantity += 1` compiles in the reducer: "In the reducer it's an Immer draft, not a CartItem. The draft type removes readonly, because changing a draft is safe: Immer turns it into a new state. Everywhere else the item is still readonly." `fetchBaseQuery` reads the body before it calls `validateStatus`, so a body that is not JSON never reaches the status check.
+- **Fixed in review:** HTTP 429 with a body that is not JSON arrived as `PARSING_ERROR` and showed "Could not load the products." The student now reads `originalStatus` for that error. Retested: a 429 with a JSON, HTML or empty body shows the rate limit message, and the other failures kept theirs.
+- **TODO:** While "Try again" is running, `error` still holds the old message; handle it in the product list.
+
+## 2026-12-25 — Navigation requirement clarified
+
+- **Did:** No app code. Student brought a course curator's answer about "persists across navigation" (Features 4 and 9). The shop can be a one-page app, and then that requirement does not apply; or it can have several routes, for example one per product, and then the cart total has to persist across them.
+- **Options considered:** One page with the cart in a flyout, or several routes with the summary on all of them. Criteria: what a second screen would give the shopper, how a reviewer who has not seen the curator's answer would check Features 4 and 9, which E2E journeys remain, what a hard reload of a nested URL does on GitHub Pages, and which logged reasons depend on leaving the products page. Reading: `docs/TASK.md` Features 4 and 9, `docs/router.md`.
+- **Decision & justification:** Unresolved (not student's call) — the answer has just reopened the question. The earlier reason for two screens, "Feature 4 needs at least two screens", no longer holds as a requirement.
+- **Concepts explained:** None new.
+- **TODO:** Student decides between one page and several routes, and adds a link to the curator's answer here and in the pull request.
+
+## 2026-12-25 — Screens and hash URLs
+
+- **Did:** No app code. Student decided how many screens the shop has and what their URLs look like. Checked on the live site: `/state-management/cart` returns 404 and opens the Task 2 app, and `/state-management/#/cart` opens the Mini-shop. The Pages workflow copies its one `404.html` from the routing module.
+- **Options considered:** One page with the cart in a flyout, or several routes with the summary on all of them. Criteria: what a second screen gives the shopper, how a reviewer who has not seen the curator's answer checks Features 4 and 9, which E2E journeys remain, reloading a nested URL on GitHub Pages, and which logged reasons depend on leaving the products page.
+- **Decision & justification:** Two screens, Products and Cart, with hash URLs through `HashRouter`, "by choice and not because Feature 4 requires it." In the student's own words: "I chose two screens and hash URLs because a separate cart page lets me show that the cart summary persists across navigation, and gives the shopper more room to edit the cart. The hash is needed because all my course modules share one 404.html on GitHub Pages, so reloading a normal /cart URL would open my Task 2 app instead of the shop." One page with a flyout was the closest alternative; it "lost because the router costs little, and showing navigation is safer than explaining its absence."
+- **Concepts explained:** None new.
+- **TODO:** The router library is still confirmed in its own step, with a reason. A link to the curator's answer is still to be added. In-page links such as `#main` use the same part of the URL as hash routes, so check them when building the layout.
