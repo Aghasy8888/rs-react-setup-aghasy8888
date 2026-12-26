@@ -1,0 +1,5 @@
+export { add } from './cart-slice.ts';
+export { rootReducer } from './root-reducer.ts';
+export { selectCartCount } from './cart-slice.ts';
+export { selectCartTotal } from './cart-slice.ts';
+export { setupStore } from './setup-store.ts';
