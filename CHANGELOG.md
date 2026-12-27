@@ -186,3 +186,26 @@
   - Images: `alt=""`, because "the title is right next to the image. With the title as alt, a screen reader would read up to 97 characters twice."
 - **Concepts explained:** Student worked out why the starter's test broke: `main.tsx` puts a `Provider` around `App` and the test did not.
 - **TODO:** After a successful retry the button disappears and the focus goes back to the page; student decides whether to handle it now or in the accessibility review. Student explains `useImageReady`, which was not part of the plan. The unit test starts a request to the real API; settle that in the testing strategy. Next are the cart actions.
+
+## 2026-12-27 — Cart actions
+
+- **Did:** Student added `changeQuantity({ id, quantity })` and `remove(id)` to the cart slice, and a "Products found: 20" message after loading. Types, lint, format, the unit test and the production build passed. Checked against the student's store: 0, -1, 2.5, `NaN`, `Infinity` and a text value were ignored and left the same state object; so were unknown ids; removing the middle row kept the other rows' references; removing the last row gave a count and total of 0. Coverage is 41% of statements because these actions have no tests yet.
+- **Options considered:** An invalid quantity: ignore it, correct it, or trust the UI. A maximum quantity or none. An unknown `id`: do nothing or throw. Criteria: who else could dispatch the action, what protects the total, what the shopper would see, and what helps while developing. Reading: `createSlice`, Immer in reducers, Redux style guide.
+- **Decision & justification:**
+  - Invalid quantity: ignored in the reducer. "If only the button had the rule, −2 backpacks would make the total negative." Correcting 2.5 to 2 "is a guess, and it hides the bug that sent it."
+  - Maximum: none. "The task doesn't ask for one, and the API has no stock number."
+  - Unknown `id`: nothing happens. "Removing a row that's already gone has the result the shopper wanted, so it shouldn't crash."
+  - Focus after a successful retry: not moved, because that needs `ref.current.focus()` and the task allows direct DOM work only for the theme. The new message tells a screen reader user that loading worked. Checked in Chromium: the focus drops to the page, and the next Tab goes to the first control in the list.
+- **Concepts explained:** Student explained `useImageReady`: it stores the `src`, so its state resets by itself if a product's image address changes. That cannot happen today, and the student keeps it because `true`/`false` "would save only the `=== src` comparison."
+- **TODO:** Check the retry with a real screen reader in the accessibility review. The testing strategy and store tests move ahead of the cart controls.
+
+## 2026-12-27 — Unit testing strategy
+
+- **Did:** No test code yet. Student chose how to test the cart and the products, and listed 18 store tests as plain sentences before writing them.
+- **Options considered:** Call the reducer directly, or go through `setupStore()`, dispatch and selectors. What belongs in store tests and what in component tests. Products in unit tests: replace `fetch`, use MSW, or mock the `useGetProductsQuery` hook. Criteria: which tests survive a renamed field, how clear a failure is, which mistakes only a component test catches, how much of the student's own code still runs, and setup cost. Reading: Writing tests (Redux), Mocking requests (Vitest), Guiding principles (Testing Library).
+- **Decision & justification:**
+  - Cart: through the store. "A direct call is slightly quicker to read. With one behavior per test, the test name already tells you what broke."
+  - Split: "Store tests check the rules, component tests check the connections." Only a component test catches "a card that adds the wrong product, + sending the wrong number, − not disabled at 1, or a summary that doesn't update."
+  - Products: MSW, because it "answers the request at the network level, so all of our own code runs." Replacing `fetch` was the closest alternative, "but it answers any address unless you check it yourself." It gets installed with the product page tests, because store tests send no requests.
+- **Concepts explained:** Student explained why `items = items.filter(...)` does nothing in the reducer: "`items` is only a local variable that points to the array in the state." `state.items = state.items.filter(...)` works, but it always creates a new array, so an unknown id would change the state; that is why `remove` uses `splice`. Checked outside the project, and both hold. In MSW 3 the setting that blocks unexpected requests is `onUnhandledFrame`; the old name `onUnhandledRequest` only warned and let the real request through.
+- **TODO:** Student looks for a logged store decision that none of the 18 tests protects, and decides how the "changes nothing" tests prove it. Then add `selectCartItems` and write the store tests.

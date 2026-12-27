@@ -20,6 +20,7 @@ const ProductsPage = () => {
         {isFetching && <p className={styles.message}>Loading products…</p>}
         {isError && <p className={styles.message}>{productsErrorMessage(error)}</p>}
         {isEmpty && <p className={styles.message}>There are no products yet.</p>}
+        {hasProducts && <p className={styles.message}>Products found: {products.length}</p>}
       </div>
       {canRetry && (
         <button
