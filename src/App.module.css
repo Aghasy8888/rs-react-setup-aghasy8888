@@ -1,9 +1,12 @@
 .app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
   padding: var(--space-md);
 }
 
 .title {
-  margin: 0 0 var(--space-md);
+  margin: 0;
   font-size: var(--font-size-xl);
   line-height: var(--line-height-tight);
 }

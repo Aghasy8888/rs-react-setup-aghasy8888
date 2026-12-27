@@ -37,6 +37,7 @@ export const cartSlice = createSlice({
     },
   },
   selectors: {
+    selectCartItems: ({ items }) => items,
     selectCartCount: ({ items }) => items.reduce((count, { quantity }) => count + quantity, 0),
     selectCartTotal: ({ items }) =>
       items.reduce((total, { price, quantity }) => total + price * quantity, 0),
@@ -44,4 +45,4 @@ export const cartSlice = createSlice({
 });
 
 export const { add, changeQuantity, remove } = cartSlice.actions;
-export const { selectCartCount, selectCartTotal } = cartSlice.selectors;
+export const { selectCartCount, selectCartItems, selectCartTotal } = cartSlice.selectors;

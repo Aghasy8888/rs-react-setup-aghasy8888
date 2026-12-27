@@ -1,5 +1,5 @@
 import { useGetProductsQuery } from '../../api';
-import { ProductCard } from '../../components';
+import { Button, ProductCard } from '../../components';
 import { productsErrorMessage } from '../../helpers';
 import styles from './ProductsPage.module.css';
 
@@ -16,21 +16,16 @@ const ProductsPage = () => {
   return (
     <section className={styles.productsPage}>
       <h2 className={styles.title}>Products</h2>
-      <div aria-live="polite">
-        {isFetching && <p className={styles.message}>Loading products…</p>}
-        {isError && <p className={styles.message}>{productsErrorMessage(error)}</p>}
-        {isEmpty && <p className={styles.message}>There are no products yet.</p>}
-        {hasProducts && <p className={styles.message}>Products found: {products.length}</p>}
-      </div>
+      <output>
+        {isFetching && 'Loading products…'}
+        {isError && productsErrorMessage(error)}
+        {isEmpty && 'There are no products yet.'}
+        {hasProducts && `Products found: ${products.length}`}
+      </output>
       {canRetry && (
-        <button
-          className={styles.retry}
-          type="button"
-          aria-disabled={isFetching}
-          onClick={handleRetry}
-        >
+        <Button className={styles.retry} aria-disabled={isFetching} onClick={handleRetry}>
           Try again
-        </button>
+        </Button>
       )}
       {hasProducts && (
         <ul className={styles.list}>

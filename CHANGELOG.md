@@ -209,3 +209,54 @@
   - Products: MSW, because it "answers the request at the network level, so all of our own code runs." Replacing `fetch` was the closest alternative, "but it answers any address unless you check it yourself." It gets installed with the product page tests, because store tests send no requests.
 - **Concepts explained:** Student explained why `items = items.filter(...)` does nothing in the reducer: "`items` is only a local variable that points to the array in the state." `state.items = state.items.filter(...)` works, but it always creates a new array, so an unknown id would change the state; that is why `remove` uses `splice`. Checked outside the project, and both hold. In MSW 3 the setting that blocks unexpected requests is `onUnhandledFrame`; the old name `onUnhandledRequest` only warned and let the real request through.
 - **TODO:** Student looks for a logged store decision that none of the 18 tests protects, and decides how the "changes nothing" tests prove it. Then add `selectCartItems` and write the store tests.
+
+## 2026-12-27 — Store tests
+
+- **Did:** Student wrote 22 store tests from 19 planned names (20 for the cart slice, 2 for `setupStore`) and added the `selectCartItems` selector. All 23 unit tests, types, lint, format and the production build passed. Coverage is 64% of statements; the product page tests cover the rest. Student ran the tests against 30 broken copies of the store. In review they ran against 18 more, and 15 were caught.
+- **Options considered:** How to prove that "nothing changed": compare the state object with `toBe`, or its content with `toEqual`. How to compare totals: exact or close to. Several invalid quantities in one test or in one test each. Reading: `expect` and `test.each` (Vitest).
+- **Decision & justification:**
+  - "Nothing changed" is checked with `toBe`. "I'm protecting 'the same object', not 'the same content'. A new array would re-render the cart page for nothing."
+  - The total uses `toBeCloseTo` with two decimals. "Whole-number prices would avoid the problem, but they'd hide how real prices behave."
+  - `it.each` for invalid quantities. "In a loop, a failure on 0 would stop the test, and you'd learn nothing about the other three values."
+- **Concepts explained:** Student found the unprotected decision: no test checked that `setupStore` uses the cart it is given. Test 19 now covers it.
+- **Fixed in review:** Three broken copies passed all tests: adding again raised the first row instead of the matching one, `changeQuantity` set the first row instead of the matching one, and `selectCartItems` returned a new array on every read. Student found the shared cause of the first two: the product was "always the first row, or the only one." Both tests now act on the second of two rows, and a new test reads the items twice and compares them with `toBe`. All three copies now fail; 24 unit tests pass.
+- **Fixed in review (second round):** A copy that raised the last row instead of the matching one still passed. Both tests now use three rows, act on the middle one and check all three.
+
+## 2026-12-27 — Plan for the product page tests
+
+- **Did:** No test code yet. Student listed 19 tests as plain sentences, covering loading, loaded, empty, failed, the retry, the status area, images, `App` and the helpers.
+- **Options considered:** Test each error message through the page, or call `productsErrorMessage` directly. Find things by text and role, or by class name. How to notice a request that has no MSW handler. Reading: MSW quick start, `server.listen` options, Testing Library queries.
+- **Decision & justification:**
+  - Error messages: through the page, six cases in one `it.each`. A direct call proves "only that an error object I made up gives the right text. That's how the 429 bug got through: the real error had a different shape than expected."
+  - Queries: text and roles, "because they survive a redesign and class names don't." The message area changes from `aria-live="polite"` to `role="status"` so that tests can find it by role.
+  - Missing handler: record the request and fail the test in an `afterEach`, because a test that expects "Couldn't reach the server." would otherwise pass wrongly.
+- **Concepts explained:** Tried outside the project with MSW 3: a function given to `onUnhandledFrame` that only records lets the request reach the real server, and so does calling `defaults.error()` inside it, which only prints. The setting `'error'` and a function that throws both block it. jsdom has no `img.decode()`, so a load event in a test throws. A fake clock does trigger the 10-second timeout.
+- **TODO:** Student decides how an unexpected request is both recorded and blocked, then writes the tests.
+
+## 2026-12-27 — Product page tests
+
+- **Did:** Student installed `msw` and wrote the planned tests for the page, `ProductCard`, `App` and the helpers. The message area is now an `<output>` element, which has the `status` role. All 56 unit tests, types, lint, format and the production build passed. Coverage: 97.5% of statements, 98% of branches, 97% of functions, 98.6% of lines, so all four limits are met for the first time. `src/mocks` is excluded from coverage. In review the page tests ran against 18 broken copies of the page, and 14 were caught.
+- **Options considered:** How to both record and block a request that has no handler: MSW's `'error'` setting with its `request:unhandled` event, or a catch-all handler. How to test image loading without `img.decode()` in jsdom.
+- **Decision & justification:** The `'error'` setting blocks the request, the event records it, and an `afterEach` in `vitest.setup.ts` fails the test and names it. "Each part does one job, and both are normal MSW features. The catch-all handler also works, but it makes every request look expected." Student checked it by removing the products handler from a test that expects "Couldn't reach the server.": the message appeared and the test still failed.
+- **Concepts explained:** None new.
+- **Fixed in review:** Four broken copies passed: one dropped the products cache as soon as the shopper left, two let `useImageReady` ignore a changed `src`, and one did not handle a failing `decode()`. Student found that the first was a problem in the app too: the default cache time of 60 seconds is shorter than a visit to the cart, so "my reason for choosing it wouldn't have held." The list is now kept for 5 minutes, and the test spends four minutes in the cart. The hook is now used by a shared `ProductImage` component and has its own tests. All four copies now fail.
+
+## 2026-12-27 — Cart controls
+
+- **Did:** Student added "Add to cart" to each product card, and a `CartPage` with a `CartRow` per item: −, quantity, +, Remove, the row total and the cart total. `Button` and `ProductImage` are shared components. `CartPage` is shown below the products until the screens exist. All 72 unit tests, types, lint, format and the production build passed, with 99% statement coverage. In review 17 broken copies were all caught. Checked in Chromium: adding, changing and removing; two extra presses on − at 1 did nothing; no sideways scrolling at 320 px.
+- **Options considered:** How to name 20 "Add to cart" buttons; `disabled` or `aria-disabled` for − at 1; what the page says after Remove and when the cart is empty. Reading: Label in name (WCAG), Button pattern (ARIA APG), `aria-disabled` (MDN).
+- **Decision & justification:**
+  - Names: the visible words first, then the product, like "Add to cart: Backpack". Voice control still matches "click Add to cart"; "'Add Backpack to cart' would break that." The symbols are named "Decrease quantity" and "Increase quantity".
+  - − at 1: `aria-disabled`, because with `disabled` "the button loses the focus as soon as the quantity reaches 1." A press that gets through sends 0, and the reducer ignores it. "The rule stays in one place."
+  - After Remove: an `<output>` says which product was removed, and that the cart is empty after the last row. The message disappears when the product is added again.
+  - The component is called `CartRow`, because `CartItem` is already a type.
+- **Concepts explained:** None new.
+- **TODO:** Check the re-render prediction with the Profiler, and decide whether the other cart rows may re-render when one changes.
+
+## 2026-12-27 — Partial updates measured
+
+- **Did:** No app code. Student wrote down which components re-render for three cart actions, then measured with the React Profiler. All predictions were right: `App`, `ProductsPage` and all 20 product cards stay still; `CartPage` and every cart row re-render. Repeated in review with render counters in a copy of the app, with the same result.
+- **Options considered:** Let the other cart rows re-render when one changes, or prevent it with `memo`. Criteria: how many rows a cart has, how long the render takes, whether `memo` alone is enough with the props `CartPage` passes, and whether another row is "unrelated UI" in the task's sense. Reading: React Developer Tools, Render and commit, `memo` (React).
+- **Decision & justification:** No `memo`. "This shop has 20 products, so 20 rows is the most possible." It "would also need `useCallback`, which is more code to save about 1 ms." Another row is not unrelated UI: "It belongs to the list that just changed." A cart with hundreds of rows, or rows that are slow to draw, would change the decision.
+- **Concepts explained:** Development timings are much higher than production ones, because development React does extra checks and `StrictMode` renders twice. Measured in review, middle of 12 presses on +: 0.6 ms with 3 rows and 1.5 ms with 20 rows in a production build; 7 ms and 36 ms in development. The student's recording shows 21 ms because it was made in development.
+- **TODO:** Student corrects one explanation: the unchanged rows do not re-render because `onRemove` is a new function. With a stable `onRemove` and no `memo`, all three rows still re-rendered. Next is the router.

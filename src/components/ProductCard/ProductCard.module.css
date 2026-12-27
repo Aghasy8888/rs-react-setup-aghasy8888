@@ -8,27 +8,6 @@
   border-radius: var(--radius);
 }
 
-.image,
-.placeholder {
-  width: 100%;
-  aspect-ratio: 1;
-}
-
-.image {
-  object-fit: contain;
-  opacity: 0;
-}
-
-.placeholder {
-  display: grid;
-  place-items: center;
-}
-
-.imageReady {
-  opacity: 1;
-  transition: opacity 0.2s ease-out;
-}
-
 .title {
   margin: 0;
   font-size: var(--font-size-body);
@@ -40,10 +19,4 @@
   margin: auto 0 0;
   font-size: var(--font-size-lg);
   line-height: var(--line-height-tight);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .imageReady {
-    transition: none;
-  }
 }

@@ -1,6 +1,9 @@
-import { formatPrice, joinClasses } from '../../helpers';
-import { useImageReady } from '../../hooks';
+import { formatPrice } from '../../helpers';
+import { useAppDispatch } from '../../hooks';
+import { add } from '../../store';
 import type { Product } from '../../types';
+import Button from '../Button/Button.tsx';
+import ProductImage from '../ProductImage/ProductImage.tsx';
 import styles from './ProductCard.module.css';
 
 interface ProductCardProps {
@@ -9,27 +12,20 @@ interface ProductCardProps {
 
 const ProductCard = ({ product }: ProductCardProps) => {
   const { title, price, image } = product;
-  const { ready, failed, onLoad, onError } = useImageReady(image);
+  const dispatch = useAppDispatch();
+
+  const handleAdd = () => {
+    dispatch(add(product));
+  };
 
   return (
     <article className={styles.productCard}>
-      {failed && (
-        <div className={styles.placeholder} aria-hidden="true">
-          No image
-        </div>
-      )}
-      {!failed && (
-        <img
-          className={joinClasses(styles.image, ready && styles.imageReady)}
-          loading="lazy"
-          src={image}
-          alt=""
-          onLoad={onLoad}
-          onError={onError}
-        />
-      )}
+      <ProductImage src={image} />
       <h3 className={styles.title}>{title}</h3>
       <p className={styles.price}>{formatPrice(price)}</p>
+      <Button aria-label={`Add to cart: ${title}`} onClick={handleAdd}>
+        Add to cart
+      </Button>
     </article>
   );
 };
