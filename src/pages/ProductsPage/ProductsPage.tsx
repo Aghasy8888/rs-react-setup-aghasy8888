@@ -15,6 +15,7 @@ const ProductsPage = () => {
 
   return (
     <section className={styles.productsPage}>
+      <title>Products – Mini-shop</title>
       <h2 className={styles.title}>Products</h2>
       <output>
         {isFetching && 'Loading products…'}

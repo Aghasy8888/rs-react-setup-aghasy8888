@@ -1,0 +1,35 @@
+.notFoundPage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  align-items: flex-start;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}
+
+.text {
+  margin: 0;
+}
+
+.link {
+  color: var(--color-accent);
+}
+
+.link:focus-visible {
+  outline: var(--outline-width) solid var(--color-accent);
+  outline-offset: var(--outline-width);
+}
+
+.link:active {
+  color: var(--color-accent-active);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-accent-hover);
+  }
+}

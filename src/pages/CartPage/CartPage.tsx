@@ -21,6 +21,7 @@ const CartPage = () => {
 
   return (
     <section className={styles.cartPage}>
+      <title>Cart – Mini-shop</title>
       <h2 className={styles.title}>Cart</h2>
       <output>
         {isStillRemoved && `Removed: ${lastRemoved.title}. `}

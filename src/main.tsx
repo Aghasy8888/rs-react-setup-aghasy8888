@@ -15,6 +15,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
+import { HashRouter } from 'react-router';
 import App from './App.tsx';
 import { setupStore } from './store';
 import './styles/globals.css';
@@ -29,7 +30,9 @@ const store = setupStore();
 createRoot(rootElement).render(
   <StrictMode>
     <Provider store={store}>
-      <App />
+      <HashRouter>
+        <App />
+      </HashRouter>
     </Provider>
   </StrictMode>,
 );
