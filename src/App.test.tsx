@@ -28,6 +28,8 @@ const renderApp = (address: string) => {
 
 const getSummary = () => within(screen.getByRole('region', { name: 'Cart summary' }));
 
+const getThemeSwitch = () => screen.getByRole('switch', { name: 'Dark theme' });
+
 const getLink = (name: string) => screen.getByRole('link', { name });
 
 const getScreenNames = () =>
@@ -59,6 +61,7 @@ describe('opening an address', () => {
       expect(getCurrentLinks()).toEqual(currentLinks);
       expect(screen.getByRole('heading', { level: 1, name: 'Mini-shop' })).toBeVisible();
       expect(getSummary().getByText('Cart: 0 items, $0.00')).toBeVisible();
+      expect(getThemeSwitch()).toBeVisible();
       expect(within(screen.getByRole('main')).queryByRole('region')).not.toBeInTheDocument();
     },
   );
@@ -159,4 +162,14 @@ describe('the cart summary', () => {
     await user.click(getLink('Products'));
     expect(message).toHaveAttribute('aria-live', 'polite');
   });
+});
+
+it('keeps the chosen theme on another screen', async () => {
+  const { user } = renderApp('/');
+  await user.click(getThemeSwitch());
+  await user.click(getLink('Cart'));
+
+  expect(getScreenNames()).toEqual(['Cart']);
+  expect(getThemeSwitch()).toHaveAttribute('aria-checked', 'true');
+  expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
 });

@@ -6,6 +6,8 @@
 
 .productImage {
   object-fit: contain;
+  background: var(--color-photo);
+  border-radius: var(--radius);
   opacity: 0;
 }
 

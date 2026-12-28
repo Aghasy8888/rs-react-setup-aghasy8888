@@ -12,6 +12,14 @@ A pre-configured starter for **Task 3** of the RS School React course (AI era). 
   `CLAUDE.md`).
 - 📝 **Your decision log:** [`CHANGELOG.md`](./CHANGELOG.md) — **mandatory** (missing = -90 points).
 
+## Why Context for the theme and a store for the cart
+
+**The theme is in Context.** It is one value that rarely changes. CSS variables change the colors, so only the switch reads it, and a press re-renders only the provider and the switch. It could live in the store, but selectors and DevTools would add nothing here.
+
+**The cart is in a Redux store.** It changes often, and both screens use it. As a test, I put the products and the cart on one page and pressed + once. The store re-rendered none of the 20 product cards. A single Context re-rendered all 20, because each card reads it to get the add function. A component can't subscribe to only a part of a Context: when the value changes, every component that reads it re-renders, even if the part it uses stayed the same. Two Contexts, one for the items and one for a stable update function, also re-rendered none.
+
+So re-renders alone don't decide it. The store wins because RTK Query already uses one for the products, so the cart is just one more slice. I also get DevTools, simple immutable updates with Immer, and selectors: if a card later shows its own quantity, only that card re-renders. In a small app without RTK Query, two Contexts would be enough.
+
 ## How to use this repo
 
 1. **Create your own repository from the `rs-react-setup` template:** on GitHub, click **Use this template →

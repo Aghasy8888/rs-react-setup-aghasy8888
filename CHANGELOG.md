@@ -314,3 +314,91 @@
 - **Concepts explained:** None new.
 - **Found in review:** 9 of 11 broken copies were caught, including a padding of 4.5rem and a bar inside `<header>`. Two passed: the bar sticking on low screens too, and the bar without `z-index`. The starter smoke test does not use the fixture, so it still calls the real API.
 - **TODO:** Student decides whether the low-screen rule needs a test and what happens to the smoke test, and explains why the bar needs `z-index`. Still to come: E2E for changing a quantity, the cart after a reload, and the theme.
+
+## 2026-12-28 — Review points from the cart summary closed
+
+- **Did:** Student added two E2E tests, deleted the starter smoke test, committed and pushed. All 86 unit tests and 7 E2E tests pass, and six runs of each E2E test in a row had no failure. Student reports that CI is green.
+- **Options considered:** Whether the low-screen rule needs a test, and at which level. Keep, change or delete the smoke test.
+- **Decision & justification:**
+  - Low-screen rule: one E2E test, because "nobody would notice if it broke, except people who zoom in a lot", and "jsdom has no layout, so only a real browser can check it."
+  - Smoke test: deleted. "Every other E2E test already opens the app", and the check for "Mini-shop" moved to `navigation.spec.ts`. No E2E test calls the real API now.
+- **Concepts explained:** Student explained why the bar needs `z-index`: "an element with opacity below 1 gets its own stacking context and is painted at the same level as positioned elements", and at the same level "the one later in the page wins." Student also found that an image that is still loading would take the click meant for the Cart link, and wrote a test for it.
+- **Found in review:** Without `z-index`, and without the low-screen rule, exactly the matching new test fails.
+
+## 2026-12-28 — Context or store: theme and cart
+
+- **Did:** No app code. Student compared how the theme and the cart are used in this app. The final written rationale follows once the theme is built.
+- **Options considered:** Criteria: how often each value changes, which components read it, what re-renders when it changes, what is gained or lost the other way round. Reading: Passing data deeply with context, `useContext` (React).
+- **Decision & justification:**
+  - The theme changes "rarely, usually zero to two times in a visit." The cart "can change dozens of times."
+  - Only the theme switch will read the theme, "because every other component gets its colors from CSS variables." The cart is read by `CartSummary` and `CartPage`.
+  - With the cart in Context, one press of + would also re-render all 20 product cards. "The cards only need the function that adds a product, but it comes from the same Context as the items, and React re-renders every component that reads a Context when its value changes."
+  - The theme would work in the store too, but "a rarely changed value with one reader would need its own slice, and a selector saves nothing when only one component reads the value."
+- **Concepts explained:** None new.
+- **Found in review:** Measured on a one-page copy of the app. One press of + re-rendered 0 product cards with the store and 20 with one Context, as the student predicted. With two Contexts, one for the items and one for the dispatch function, it was 0 again, the same as with the store.
+- **Follow-up answered by student:**
+  - Why the store, if two Contexts avoid the extra re-renders: "Not re-renders in today's app." The store is already there for RTK Query, so "the cart is only one more slice." With Context the student would have to write the provider, the hooks and the copying updates, and would lose Redux DevTools and the development error for changes outside a reducer. If the cart later gets a coupon, a component that selects only the count and the total would not re-render. "For a small app without RTK Query, two Contexts and a reducer would be a good choice."
+  - Why Context, if only the switch reads the theme: "The theme belongs to the whole app, not to one button." Its value, its saving and the attribute stay in one provider. "Two switches with their own `useState` could show different states, but with Context they always agree." The task also requires it.
+- **TODO:** Student writes the final rationale after the theme is built.
+
+## 2026-12-28 — Plan for the theme
+
+- **Did:** No app code yet. Student decided how the theme starts, how it is changed, where the control sits and what a missing provider does.
+- **Options considered:** Light, system or saved theme on the first visit. A button, a switch or a choice of three. Header or sticky bar. An error or a default value without a provider. Reading: Switch pattern (ARIA APG), `prefers-color-scheme` (MDN), `createContext` (React).
+- **Decision & justification:**
+  - First visit: the system's theme. The visitor has "already made that choice once, so a light page in a dark system would ignore it."
+  - Reload: the choice is saved in `localStorage`, but only when the visitor presses the switch. "Saving on the first visit would store the system's theme as if it were their choice."
+  - Control: a `<button role="switch">` named "Dark theme". It has two states, "and that is exactly what a switch is for." The name stays and `aria-checked` changes. A third "system" option was rejected because following the system is already the default until the first press. Known cost: "after a press there is no button to go back to 'system'."
+  - Place: the header. In the sticky bar the switch would make it 116 px instead of 78 px high at 320 px. "The bar stays on screen all the time, so it should hold only what the shopper needs often."
+  - Missing provider: `useTheme` throws. A default such as "light" "would hide the mistake: the page would look fine, but the switch would do nothing."
+- **Concepts explained:** jsdom has no `window.matchMedia`, so tests need a stand-in for it.
+
+## 2026-12-28 — Plan for the theme: remaining details
+
+- **Did:** No app code yet. Student made the four open decisions, predicted the re-renders and listed 15 tests as plain sentences. In review the color idea was tried in throwaway copies of the app.
+- **Options considered:** What the page shows before the effect has run, with the attribute allowed only in a `useEffect`. Follow a system change at once or on the next load. What to do with a bad saved value. The provider in `main.tsx` or in `App`. Reading: `useEffect` and `useState` (React), `prefers-color-scheme`, `color-scheme` and `matchMedia` (MDN).
+- **Decision & justification:**
+  - Before the effect: the colors use `light-dark()` with `color-scheme: light dark`, so a dark system is dark from the first frame. A saved dark theme on a light system is light for a moment. "A script in `index.html` would prevent it, but the task doesn't allow that, so I accept it."
+  - System change: followed right away with `useSyncExternalStore`, because "nothing saved means 'follow the system', and many devices turn dark in the evening." After a press, system changes are ignored.
+  - Bad saved value: it counts as nothing saved and is removed. If `localStorage` throws, the switch still works, but the choice is not remembered. The key is `mini-shop:theme`, "because a plain `theme` could be overwritten by another course app on the same `github.io` address."
+  - Provider: inside `App`, around the routes. The router and the store stay outside, "because tests need their own versions of them. The theme needs no other version, so the tests should use the real one."
+  - Prediction: a press re-renders only `ThemeProvider` and `ThemeSwitch`. The routes are passed in as `children`, "so React sees the same element and skips them."
+- **Concepts explained:** The production build replaces `light-dark()` with its own CSS variables, which depend on the `color-scheme` rules in the CSS. Tried in review: the plan works in development and in the production build, for both system themes, with either saved choice and without JavaScript. Without `color-scheme: light dark` on the root, the production page lost its background color. With the attribute rules placed before the `:root` rule and with equal weight, the choice had no effect.
+- **TODO:** Student decides when the bad value is removed, and how product photos with a white background look on the dark page.
+
+## 2026-12-28 — Theme switch
+
+- **Did:** Student built `ThemeProvider`, `useTheme`, `useSystemTheme` and the "Dark theme" switch in the header, gave every color a dark value, and wrote the 15 planned tests. All 102 unit tests pass with 99% coverage, and all 12 E2E tests pass against the production build.
+- **Options considered:** Remove a bad saved value or leave it, given what a component may do while rendering. Leave the product photos as they are on the dark page, or change something. Reading: Keeping components pure (React).
+- **Decision & justification:**
+  - Bad saved value: never removed, which changes the earlier plan. "The first read runs during render, and a render must not change anything outside." Leaving it is harmless: "it counts as nothing saved, and the next press overwrites it."
+  - Photos: a white background and rounded corners in both themes. On the dark page the real photos "look like clean tiles", and the background "also fills the space around photos that aren't square."
+- **Concepts explained:** Student explained which test guards which production build trap: only test 12 notices a missing `color-scheme: light dark`, "because in test 13 the attribute sets the scheme itself."
+- **Found by student:** With a mouse, the pressed color never appeared, "because the hover rule was stronger." It was an older mistake, found by the new contrast test and fixed for buttons and links.
+- **Found in review:**
+  - The prediction holds: on both screens a press re-renders only `ThemeProvider` and `ThemeSwitch`.
+  - All text on the three screens has a contrast of at least 7:1 in both themes. The switch fits at 320 px and stays visible in forced-colors mode.
+  - 16 of 17 broken copies were caught by unit tests. The one that passed never stops listening to the system theme.
+  - 5 of 9 broken copies were caught by the theme E2E tests. Two that passed matter to visitors: without the `data-theme='light'` rule, a press on a dark system moves the switch but the page stays dark; and dark text on the dark page is not noticed. The other two were the switch without a focus outline and the photos without a background.
+- **TODO:** Student decides which of these gaps need a test.
+
+## 2026-12-28 — Written rationale: theme in Context, cart in the store
+
+- **Did:** Student wrote the rationale in `README.md`, under "Why Context for the theme and a store for the cart".
+- **Options considered:** `README.md` or `CHANGELOG.md`. Reading: Passing data deeply with context (React).
+- **Decision & justification:** The theme "is one value that rarely changes" and only the switch reads it. For the cart, "re-renders alone don't decide it": the store wins "because RTK Query already uses one for the products, so the cart is just one more slice", plus DevTools, simple immutable updates and selectors. "In a small app without RTK Query, two Contexts would be enough."
+- **Concepts explained:** None new. The earlier argument about testing without React was dropped after review, because a reducer for `useReducer` can be tested without React too.
+- **Found in review:** The README says the student ran the one-page test, while this log mentioned only the measurement made in review, so the student was asked about it. The README shows that all 20 cards re-render, but not the general rule about Context behind it.
+- **Follow-up:** Student first asked to take the sentence about the test out of the README, then remembered having run the test too and put the sentence back. The numbers in the README are the same as those measured in review. Student considers the README finished. The general rule is in this log in the student's words, under "Context or store: theme and cart": "React re-renders every component that reads a Context when its value changes."
+- **TODO:** None.
+
+## 2026-12-28 — Theme tests: two gaps closed
+
+- **Did:** Student extended one E2E test and added another. All 102 unit tests and all 15 E2E tests pass, the E2E tests against the production build.
+- **Options considered:** For each gap found in review: add a test, or explain why none is needed.
+- **Decision & justification:**
+  - Light choice on a dark system: tested. The old test "never tried a dark system and a press to light, and that is the only case where the light rule matters." It now runs in both directions, each with a reload.
+  - Normal text: tested, because "everything a visitor reads has to be readable: headings, prices, the cart summary and messages, not only links and buttons." The new test checks all text on the three screens in both themes. The check of hovered and pressed colors stays a separate test, "because those colors appear only while the mouse is on the control."
+- **Concepts explained:** Student added the general rule to the README: "A component can't subscribe to only a part of a Context: when the value changes, every component that reads it re-renders, even if the part it uses stayed the same."
+- **Found in review:** All 7 broken copies were caught, each by exactly one test. They include both earlier gaps, and text that is unreadable only on the Cart screen or only on the "Page not found" screen.
+- **TODO:** Three smaller things have no test, and the student has not been asked about them yet: the listener for the system theme is removed when it is no longer needed, the focus outline of the switch, and the white background of the photos.

@@ -12,10 +12,6 @@
   outline-offset: var(--outline-width);
 }
 
-.button:active {
-  background: var(--color-accent-active);
-}
-
 .button[aria-disabled='true'] {
   background: var(--color-accent);
   opacity: 0.5;
@@ -26,4 +22,8 @@
   .button:hover:not([aria-disabled='true']) {
     background: var(--color-accent-hover);
   }
+}
+
+.button:active:not([aria-disabled='true']) {
+  background: var(--color-accent-active);
 }

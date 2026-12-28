@@ -1,12 +1,13 @@
 import { NavLink, Outlet } from 'react-router';
-import { CartSummary } from '../../components';
+import { CartSummary, ThemeSwitch } from '../../components';
 import styles from './RootLayout.module.css';
 
 const RootLayout = () => {
   return (
     <div className={styles.rootLayout}>
-      <header>
+      <header className={styles.header}>
         <h1 className={styles.title}>Mini-shop</h1>
+        <ThemeSwitch />
       </header>
       <div className={styles.bar}>
         <nav className={styles.nav}>

@@ -24,12 +24,12 @@
   outline-offset: var(--outline-width);
 }
 
-.link:active {
-  color: var(--color-accent-active);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .link:hover {
     color: var(--color-accent-hover);
   }
+}
+
+.link:active {
+  color: var(--color-accent-active);
 }
