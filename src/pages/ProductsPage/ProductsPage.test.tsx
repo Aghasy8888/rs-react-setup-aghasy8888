@@ -6,9 +6,9 @@ import { bag, productsUrl, server, shirt } from '../../mocks';
 import { setupStore } from '../../store';
 import ProductsPage from './ProductsPage.tsx';
 
-const renderPage = (store = setupStore()) =>
+const renderPage = () =>
   render(
-    <Provider store={store}>
+    <Provider store={setupStore()}>
       <ProductsPage />
     </Provider>,
   );
@@ -88,32 +88,6 @@ describe('loading and loaded', () => {
     renderPage();
 
     expect(await screen.findByText('Products found: 2')).toBeVisible();
-  });
-});
-
-describe('coming back from the cart', () => {
-  it('shows the list at once, without a second request, after four minutes in the cart', async () => {
-    const onRequest = vi.fn();
-    server.use(
-      http.get(productsUrl, () => {
-        onRequest();
-
-        return HttpResponse.json([bag]);
-      }),
-    );
-    const store = setupStore();
-    const { unmount } = renderPage(store);
-    await screen.findByText(bag.title);
-
-    vi.useFakeTimers();
-    unmount();
-    await vi.advanceTimersByTimeAsync(4 * 60 * 1000);
-    vi.useRealTimers();
-    renderPage(store);
-
-    expect(screen.getByText(bag.title)).toBeVisible();
-    await waitForExtraRequest();
-    expect(onRequest).toHaveBeenCalledTimes(1);
   });
 });
 

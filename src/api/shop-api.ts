@@ -11,7 +11,6 @@ export const shopApi = createApi({
         url: 'products',
         validateStatus: ({ ok }, body) => ok && isProductList(body),
       }),
-      keepUnusedDataFor: 5 * 60,
     }),
   }),
 });

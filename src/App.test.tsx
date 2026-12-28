@@ -1,9 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { delay, http, HttpResponse } from 'msw';
 import { Provider } from 'react-redux';
 import { MemoryRouter, useLocation } from 'react-router';
 import App from './App.tsx';
-import { bag, shirt } from './mocks';
+import { bag, productsUrl, server, shirt } from './mocks';
 import { setupStore } from './store';
 
 const Address = () => {
@@ -94,6 +95,35 @@ describe('following the links', () => {
     expect(getScreenNames()).toEqual(['Products']);
     expect(screen.getByText('Address: /')).toBeVisible();
     expect(await screen.findByRole('heading', { name: bag.title })).toBeVisible();
+  });
+});
+
+describe('coming back from the cart', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('shows the products at once, without a second request, even after an hour', async () => {
+    const onRequest = vi.fn();
+    server.use(
+      http.get(productsUrl, () => {
+        onRequest();
+
+        return HttpResponse.json([bag]);
+      }),
+    );
+    const { user } = renderApp('/');
+    await screen.findByRole('heading', { name: bag.title });
+
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await user.click(getLink('Cart'));
+    await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    vi.useRealTimers();
+    await user.click(getLink('Products'));
+
+    expect(screen.getByRole('heading', { name: bag.title })).toBeVisible();
+    await delay(50);
+    expect(onRequest).toHaveBeenCalledTimes(1);
   });
 });
 
