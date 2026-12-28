@@ -272,3 +272,45 @@
 - **Concepts explained:** None new.
 - **Found in review:** 17 of 20 broken copies were caught. Three passed: the Cart link replacing the history entry (Back then skips the products), `<main>` turned into a `<div>`, and the "not found" sentence removed. The address `#/cart/` opens the cart, but the Cart link is not marked as current.
 - **TODO:** Student decides which of the three gaps need a test, and at which level. After following a link, check what a screen reader says about the new screen (accessibility review). The cart is still empty after a reload until persistence is added. Next is the cart summary.
+
+## 2026-12-27 — Plan for the cart summary
+
+- **Did:** No app code yet. Student decided what the summary looks like and listed 14 tests as plain sentences. In review the plan was tried in throwaway copies of the app in Chromium.
+- **Options considered:** A line in the header, a bar that stays visible, or a panel that lists the items. What to show for an empty cart and on the Cart screen. Reading the store in `RootLayout` or in a separate component. Criteria: what the shopper sees after scrolling, space on a 320 px screen, covered focus, keyboard use, whether it needs a DOM call. Reading: Deriving data with selectors (Redux), Disclosure pattern (ARIA APG), `<details>`, Popover API and `<dialog>` (MDN), Status messages (WCAG).
+- **Decision & justification:**
+  - Form: a one-line bar that sticks to the top, "Cart: 3 items, $154.55", with a "View cart" link. "A line in the header would have scrolled away." A panel lost "because the Cart screen already does that." The bar can hide a focused button, and `scroll-padding-top` fixes it.
+  - Empty cart: the bar shows "Cart: 0 items, $0.00", "so the page doesn't jump on the first add."
+  - Cart screen: the bar stays, "because the page total is below the rows and can be off screen." The link stays too, because "removing it would lose the keyboard focus right after it is pressed."
+  - Store access: a separate `CartSummary` with one selector for the count and one for the total. Student predicted that "Add to cart" re-renders only `CartSummary` and its link, but `RootLayout`, all three links and `Outlet` if the layout reads the store. Both predictions held in review.
+  - Screen readers: the text is in an `<output>` that is always on the page, so the whole line is read and "the focus stays on the button."
+  - Gaps from the router step: Back gets an E2E test, "because it is about the real Back button." `<main>` is covered by the unit test helper. The "not found" sentence gets no test, because "a test would only repeat the wording."
+- **Concepts explained:** A sticky element stays only as long as its parent is on screen. Tried in review: inside `<header>` the bar scrolled away with it.
+- **Found in review:** The covered button is real, and a padding of 39 px fixes it while the bar has one line. At 320 px a cart of 16 items for $10,447.30 wrapped the bar to 62 px, and the same padding left a button 56% covered. Nineteen presses of Shift+Tab from the bottom of the page never showed the problem even without the fix, because the browser centers a button that is off screen.
+- **TODO:** Student decides what a screen reader user should hear on the Cart screen, where + changes two status elements (the row quantity and the summary) and Remove changes two as well. Student decides whether to make the E2E decisions now or keep the four E2E tests for that step.
+
+## 2026-12-27 — Cart summary
+
+- **Did:** Student built `CartSummary` and a sticky bar in `RootLayout` that holds the Products and Cart links and the summary. All 86 unit tests, types, lint, format and the production build passed, with 99% statement coverage. `tsc` now checks `e2e/` too. Checked in Chromium at 280, 320, 640 and 1280 px, on low screens and with doubled text: the bar never covered the focused button, and nothing scrolled sideways.
+- **Options considered:** Where the bar sits and which landmark it belongs to. Whether longer text wraps, is cut off, or changes the scroll padding. On the Cart screen, hear both changed messages or only one. Reading: Landmark regions (ARIA APG), `<output>` (MDN).
+- **Decision & justification:**
+  - One link to the cart: the planned "View cart" link was dropped, "because the navigation already has one", and in the sticky bar "it stays in reach, even after product 20."
+  - Place: between `<header>` and `<main>`, directly in the layout wrapper. "The wrapper is as tall as the page, so the bar never scrolls away." The summary is a region named "Cart summary", "because it belongs to the whole shop and not to one screen."
+  - Longer text: the bar wraps, "because cutting off the total would be worse." `scroll-padding-top` is 7rem, so "it grows with the user's text size."
+  - Low screens: the bar sticks only from a height of 20rem, "so it can't fill a small or zoomed screen."
+  - Announcements: one press, one message. On the Cart screen the summary is visible but silent. "The long line would repeat after every press, and when two live regions change together, one message can get lost."
+- **Concepts explained:** None new.
+- **Found in review:** 14 of 15 broken copies were caught by the unit tests. The other one, a wider route pattern for the silent summary, changes nothing a user can notice.
+- **TODO:** Try the announcements with a real screen reader (accessibility review).
+
+## 2026-12-27 — End-to-end tests: approach and first journeys
+
+- **Did:** Student wrote five Playwright tests: the summary and Cart link after adding the last product, a focused button behind the bar (completely and partly), Back from the cart, and opening the cart by its address. All six E2E tests pass, and 10 runs of each in a row had no failure.
+- **Options considered:** A stubbed or the real product API. How to organize the spec files. Doing this now or after the unit tests of the remaining features.
+- **Decision & justification:**
+  - Now, because "only a real browser can check the sticky bar and the covered button."
+  - Stubbed API, "so prices never change and the tests work offline."
+  - One file per journey, with the shared products in `fixtures.ts`.
+  - The covered-button tests start with the button already behind a two-line bar. Student checked that both fail without the padding, and that the "partly" case also catches a padding that is too small.
+- **Concepts explained:** None new.
+- **Found in review:** 9 of 11 broken copies were caught, including a padding of 4.5rem and a bar inside `<header>`. Two passed: the bar sticking on low screens too, and the bar without `z-index`. The starter smoke test does not use the fixture, so it still calls the real API.
+- **TODO:** Student decides whether the low-screen rule needs a test and what happens to the smoke test, and explains why the bar needs `z-index`. Still to come: E2E for changing a quantity, the cart after a reload, and the theme.

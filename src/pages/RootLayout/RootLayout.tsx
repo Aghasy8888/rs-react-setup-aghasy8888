@@ -1,11 +1,14 @@
 import { NavLink, Outlet } from 'react-router';
+import { CartSummary } from '../../components';
 import styles from './RootLayout.module.css';
 
 const RootLayout = () => {
   return (
     <div className={styles.rootLayout}>
-      <header className={styles.header}>
+      <header>
         <h1 className={styles.title}>Mini-shop</h1>
+      </header>
+      <div className={styles.bar}>
         <nav className={styles.nav}>
           <NavLink to="/" className={styles.link}>
             Products
@@ -14,7 +17,8 @@ const RootLayout = () => {
             Cart
           </NavLink>
         </nav>
-      </header>
+        <CartSummary />
+      </div>
       <main>
         <Outlet />
       </main>

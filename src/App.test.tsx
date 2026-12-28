@@ -26,10 +26,14 @@ const renderApp = (address: string) => {
   return { user };
 };
 
+const getSummary = () => within(screen.getByRole('region', { name: 'Cart summary' }));
+
 const getLink = (name: string) => screen.getByRole('link', { name });
 
 const getScreenNames = () =>
-  screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent);
+  within(screen.getByRole('main'))
+    .getAllByRole('heading', { level: 2 })
+    .map(({ textContent }) => textContent);
 
 const getCurrentLinks = () =>
   within(screen.getByRole('navigation'))
@@ -54,6 +58,8 @@ describe('opening an address', () => {
       expect(document.title).toBe(`${name} – Mini-shop`);
       expect(getCurrentLinks()).toEqual(currentLinks);
       expect(screen.getByRole('heading', { level: 1, name: 'Mini-shop' })).toBeVisible();
+      expect(getSummary().getByText('Cart: 0 items, $0.00')).toBeVisible();
+      expect(within(screen.getByRole('main')).queryByRole('region')).not.toBeInTheDocument();
     },
   );
 });
@@ -64,6 +70,7 @@ describe('following the links', () => {
     await user.click(getLink('Cart'));
 
     expect(getScreenNames()).toEqual(['Cart']);
+    expect(getLink('Cart')).toHaveFocus();
     expect(document.title).toBe('Cart – Mini-shop');
     expect(getCurrentLinks()).toEqual(['Cart']);
     expect(screen.getByText('Address: /cart')).toBeVisible();
@@ -109,5 +116,47 @@ describe('the cart after navigating', () => {
     await user.click(getLink('Cart'));
 
     expect(screen.getByText('Total: $44.60')).toBeVisible();
+  });
+});
+
+describe('the cart summary', () => {
+  it('follows "Add to cart" on the products screen', async () => {
+    const { user } = renderApp('/');
+    await user.click(await screen.findByRole('button', { name: `Add to cart: ${shirt.title}` }));
+
+    expect(getScreenNames()).toEqual(['Products']);
+    expect(getSummary().getByText('Cart: 1 item, $22.30')).toBeVisible();
+  });
+
+  it('stays the same after opening the cart and going back', async () => {
+    const { user } = renderApp('/');
+    await user.click(await screen.findByRole('button', { name: `Add to cart: ${shirt.title}` }));
+    await user.click(getLink('Cart'));
+    expect(getSummary().getByText('Cart: 1 item, $22.30')).toBeVisible();
+
+    await user.click(getLink('Products'));
+    expect(getSummary().getByText('Cart: 1 item, $22.30')).toBeVisible();
+  });
+
+  it('shows the same total as the cart screen after pressing +', async () => {
+    const { user } = renderApp('/');
+    await user.click(await screen.findByRole('button', { name: `Add to cart: ${shirt.title}` }));
+    await user.click(getLink('Cart'));
+    await user.click(screen.getByRole('button', { name: `Increase quantity: ${shirt.title}` }));
+
+    expect(getSummary().getByText('Cart: 2 items, $44.60')).toBeVisible();
+    expect(screen.getByText('Total: $44.60')).toBeVisible();
+  });
+
+  it('is announced on the products screen, and is silent on the cart screen', async () => {
+    const { user } = renderApp('/');
+    const message = getSummary().getByRole('status');
+    expect(message).toHaveAttribute('aria-live', 'polite');
+
+    await user.click(getLink('Cart'));
+    expect(message).toHaveAttribute('aria-live', 'off');
+
+    await user.click(getLink('Products'));
+    expect(message).toHaveAttribute('aria-live', 'polite');
   });
 });
