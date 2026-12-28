@@ -11,14 +11,14 @@ export const products: readonly Product[] = Array.from({ length: 20 }, (_, index
 const image = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" />';
 
 export const test = base.extend({
-  page: async ({ page }, provide) => {
-    await page.route(/^https:/u, (route) => route.abort());
-    await page.route('https://fakestoreapi.com/products', (route) =>
+  context: async ({ context }, provide) => {
+    await context.route(/^https:/u, (route) => route.abort());
+    await context.route('https://fakestoreapi.com/products', (route) =>
       route.fulfill({ json: products }),
     );
-    await page.route('https://fakestoreapi.com/img/*', (route) =>
+    await context.route('https://fakestoreapi.com/img/*', (route) =>
       route.fulfill({ contentType: 'image/svg+xml', body: image }),
     );
-    await provide(page);
+    await provide(context);
   },
 });

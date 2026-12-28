@@ -12,10 +12,10 @@ const Address = () => {
   return <p>Address: {pathname}</p>;
 };
 
-const renderApp = (address: string) => {
+const renderApp = (address: string, store = setupStore()) => {
   const user = userEvent.setup();
   render(
-    <Provider store={setupStore()}>
+    <Provider store={store}>
       <MemoryRouter initialEntries={[address]}>
         <App />
         <Address />
@@ -172,4 +172,17 @@ it('keeps the chosen theme on another screen', async () => {
   expect(getScreenNames()).toEqual(['Cart']);
   expect(getThemeSwitch()).toHaveAttribute('aria-checked', 'true');
   expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+});
+
+describe('a saved cart with an old price', () => {
+  it.each(['/cart', '/abc'])(
+    'shows it at once on %s, and then the current price',
+    async (address) => {
+      const oldShirt = { ...shirt, price: 10, quantity: 2 };
+      renderApp(address, setupStore({ cart: { items: [oldShirt] } }));
+      expect(getSummary().getByText('Cart: 2 items, $20.00')).toBeVisible();
+
+      expect(await getSummary().findByText('Cart: 2 items, $44.60')).toBeVisible();
+    },
+  );
 });

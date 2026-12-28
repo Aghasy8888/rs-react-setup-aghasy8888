@@ -402,3 +402,35 @@
 - **Concepts explained:** Student added the general rule to the README: "A component can't subscribe to only a part of a Context: when the value changes, every component that reads it re-renders, even if the part it uses stayed the same."
 - **Found in review:** All 7 broken copies were caught, each by exactly one test. They include both earlier gaps, and text that is unreadable only on the Cart screen or only on the "Page not found" screen.
 - **TODO:** Three smaller things have no test, and the student has not been asked about them yet: the listener for the system theme is removed when it is no longer needed, the focus outline of the switch, and the white background of the photos.
+
+## 2026-12-28 — Plan for saving the cart
+
+- **Did:** No app code yet. Student decided how the cart is saved and restored, and listed 16 tests as plain sentences. The theme and the rationale are committed and pushed; student reports that CI is green.
+- **Options considered:** A store subscription, Redux Toolkit's listener middleware, redux-persist or a custom hook. Criteria: when it writes, whether the saved cart is there on the first render, whether it can be tested without React. Also: a broken saved cart, a changed price, two open tabs. Reading: Store (Redux), `createListenerMiddleware` (Redux Toolkit), redux-persist, Reusing logic with custom hooks (React), `storage` event (MDN).
+- **Decision & justification:**
+  - Saving: a store subscription. "It is a few lines next to the store, needs no React, and writes only when the cart itself changed." The saved cart is read before the store is created, "so it is there on the first render."
+  - Broken saved cart: the bad row is dropped and the others stay, because "losing one row is better than losing the whole cart." A row needs everything a product has, plus a `quantity` that is a whole number of at least 1. A value that is not a list, or not JSON, gives an empty cart.
+  - Changed price: the visitor sees the current one, because "it is what they would pay today." The saved copy shows first, "so the total is there at once, and the new price replaces it when the products arrive."
+  - Two tabs: they stay in step through the `storage` event. "Without it, the second tab overwrites the first: in my test, a product added in the first tab was lost."
+- **Concepts explained:** A store subscriber runs after every action, so it has to find out by itself whether the cart changed. A row that gets the same price again counts as unchanged, but a list rebuilt with the same values counts as changed. The `storage` event reaches only the other tabs, never the tab that wrote.
+- **Found in review:** Only `ProductsPage` requests the products. A visitor who opens the Cart directly would keep seeing the saved prices, so test 14 can't pass yet. The summary shows the total on every screen, also on "Page not found".
+- **TODO:** Student decides where saving and listening start (`setupStore` is also used by every test), which part of the app requests the products and how the current price reaches the cart, and gives a reason for keeping a product that the shop no longer lists.
+
+## 2026-12-28 — The cart is saved and restored
+
+- **Did:** Student built the saving, the current prices and the two tabs in one step: `setupSavedStore` next to `setupStore`, helpers that read, check and write the saved cart, and the product request in `RootLayout`. The 16 planned tests are written. All 128 unit tests pass with 99% coverage, and all 17 E2E tests pass against the production build.
+- **Options considered:** Saving inside `setupStore` or in a separate step. Products requested by the Cart page, by `RootLayout` or once at the start. The cart slice reacting to the loaded products, or a selector that finds the current price. Criteria: what every unit test would do, where the total must be current, what gets saved, how many places hold a price, what re-renders. Reading: Prefetching and `createSlice` (Redux Toolkit), Deriving data with selectors (Redux), `storage` event (MDN).
+- **Decision & justification:**
+  - Where saving starts: only `main.tsx` calls `setupSavedStore`. "Inside `setupStore`, every test would read and write the saved cart." Student tried it, and "gives each store its own cart" failed.
+  - Who requests the products: `RootLayout`, because the summary is on every screen, "so the total has to be current on every screen, also on 'Page not found'."
+  - How the current price arrives: the cart slice reacts with `extraReducers`. "With a selector, the saved rows would keep the old price", every place that shows a price "would have to remember to use it", and it "would build new rows, so it would need memoizing." Title and image follow the same rule.
+  - A product that is no longer listed keeps its row, "because only the shopper should remove something from their cart." If the shop once sent an empty list by mistake, "removing rows would empty every cart."
+  - The same product saved in two rows: the first row stays. "The shop never saves two, so the second is damage, and adding them up would guess a quantity."
+  - Another tab clears the whole storage: the open tab keeps its cart, because all course apps share this storage, "so another app could have cleared it."
+- **Concepts explained:** Student explained why two tabs don't write forever: tab B "writes the same text again", and the browser sends a `storage` event "only when the saved text really changes, so tab A hears nothing and it stops." Student counted one write in each tab and one event.
+- **Found in review:**
+  - All 23 broken copies were caught by unit tests, and both broken copies for the browser were caught by E2E tests.
+  - Confirmed in Chromium: the saved cart is there from the first render, one request on each screen, one write in each tab and one event, and no error when the storage is blocked. When the prices arrive on the Cart screen, `RootLayout` does not re-render.
+  - `RootLayout` is always on the page, so the product list is always in use. The cache time of 5 minutes therefore no longer does anything in the app: with a cache time of 1 second and 3 seconds in the cart, there was still only one request. The prices are as new as the last page load.
+  - No E2E test changes a quantity yet, which Feature 9 asks for.
+- **TODO:** Student decides what happens to the cache time and its test, and whether prices should also be renewed in a tab that stays open. E2E test for changing a quantity.

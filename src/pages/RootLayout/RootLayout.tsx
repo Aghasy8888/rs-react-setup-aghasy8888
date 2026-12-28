@@ -1,8 +1,11 @@
 import { NavLink, Outlet } from 'react-router';
+import { useProductsRequest } from '../../api';
 import { CartSummary, ThemeSwitch } from '../../components';
 import styles from './RootLayout.module.css';
 
 const RootLayout = () => {
+  useProductsRequest();
+
   return (
     <div className={styles.rootLayout}>
       <header className={styles.header}>

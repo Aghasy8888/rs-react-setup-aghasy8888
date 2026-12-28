@@ -17,3 +17,4 @@ export const shopApi = createApi({
 });
 
 export const { useGetProductsQuery } = shopApi;
+export const { useQuerySubscription: useProductsRequest } = shopApi.endpoints.getProducts;

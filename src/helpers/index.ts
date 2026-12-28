@@ -2,5 +2,8 @@ export { formatPrice } from './price.ts';
 export { isProductList } from './products.ts';
 export { joinClasses } from './join-classes.ts';
 export { productsErrorMessage } from './products-error.ts';
+export { readSavedCart } from './saved-cart.ts';
 export { readSavedTheme } from './saved-theme.ts';
+export { saveCart } from './saved-cart.ts';
 export { saveTheme } from './saved-theme.ts';
+export { watchSavedCart } from './saved-cart.ts';

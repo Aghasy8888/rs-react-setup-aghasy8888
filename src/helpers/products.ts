@@ -3,7 +3,7 @@ import type { Product } from '../types';
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
-const isProduct = (value: unknown): value is Product =>
+export const isProduct = (value: unknown): value is Product =>
   isRecord(value) &&
   typeof value.id === 'number' &&
   typeof value.title === 'string' &&

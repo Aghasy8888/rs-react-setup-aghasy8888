@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
+import { shopApi } from '../api';
 import type { CartItem, CartState, Product } from '../types';
 
 const initialState: CartState = { items: [] };
@@ -35,6 +36,23 @@ export const cartSlice = createSlice({
         items.splice(index, 1);
       }
     },
+    replace: (_state, { payload: items }: PayloadAction<CartItem[]>) => ({ items }),
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      shopApi.endpoints.getProducts.matchFulfilled,
+      ({ items }, { payload: products }) => {
+        for (const item of items) {
+          const product = products.find(({ id }) => id === item.id);
+
+          if (product !== undefined) {
+            item.title = product.title;
+            item.price = product.price;
+            item.image = product.image;
+          }
+        }
+      },
+    );
   },
   selectors: {
     selectCartItems: ({ items }) => items,
@@ -44,5 +62,5 @@ export const cartSlice = createSlice({
   },
 });
 
-export const { add, changeQuantity, remove } = cartSlice.actions;
+export const { add, changeQuantity, remove, replace } = cartSlice.actions;
 export const { selectCartCount, selectCartItems, selectCartTotal } = cartSlice.selectors;
