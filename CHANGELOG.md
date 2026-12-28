@@ -446,3 +446,12 @@
 - **Concepts explained:** Student explained why `RootLayout` uses `useQuerySubscription`: `useGetProductsQuery` "also gives the component the result, so `RootLayout` would re-render whenever the request changes, although it doesn't use the result."
 - **Found in review:** The measurement was repeated with the same result: with `useGetProductsQuery`, `RootLayout`, the theme switch, each link and the cart summary re-render two more times while the products load; with `useQuerySubscription` they don't. Both send one request. The new unit test fails when `RootLayout` stops requesting the products. The quantity test caught all three broken copies (an invisible layer, − without effect, no saving) and passed six more runs without a failure.
 - **TODO:** Accessibility review, including a real screen reader: the message after a successful retry, the cart summary, and what is said after following a link. Student adds the link to the curator's answer or decides that it is not needed.
+
+## 2026-12-28 — Check against the task before the deadline
+
+- **Did:** Student pushed everything and opened the pull request into `state-management`. In review the project was compared with every feature, technical requirement and penalty in `docs/TASK.md`.
+- **Options considered:** Do the remaining optional reviews now (E2E, state, accessibility with a real screen reader), or after the deadline.
+- **Decision & justification:** Deferred by student, "as the deadline is very soon." None of these reviews is a scored item. Revisit after the task has been graded.
+- **Concepts explained:** None new.
+- **Found in review:** Every feature is built and tested, and no penalty was found. CI is green for the pushed commit. The live shop was tried with the real API: adding, changing and removing products, navigating, reloading and the theme all work, without errors.
+- **TODO:** After grading: try a real screen reader for the message after a successful retry, the cart summary, and following a link. The link to the curator's answer about navigation was not added.
