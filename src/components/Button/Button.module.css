@@ -1,0 +1,29 @@
+.button {
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: var(--outline-width) solid var(--color-accent);
+  outline-offset: var(--outline-width);
+}
+
+.button[aria-disabled='true'] {
+  background: var(--color-accent);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not([aria-disabled='true']) {
+    background: var(--color-accent-hover);
+  }
+}
+
+.button:active:not([aria-disabled='true']) {
+  background: var(--color-accent-active);
+}

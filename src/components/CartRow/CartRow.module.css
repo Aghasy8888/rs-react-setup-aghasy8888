@@ -1,0 +1,44 @@
+.cartRow {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  align-items: start;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.title,
+.price,
+.rowTotal {
+  margin: 0;
+}
+
+.title {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.quantity {
+  min-width: 2rem;
+  text-align: center;
+}
+
+.rowTotal {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+}

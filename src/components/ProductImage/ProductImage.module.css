@@ -1,0 +1,29 @@
+.productImage,
+.productImageFailed {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.productImage {
+  object-fit: contain;
+  background: var(--color-photo);
+  border-radius: var(--radius);
+  opacity: 0;
+}
+
+.productImageReady {
+  opacity: 1;
+  transition: opacity 0.2s ease-out;
+}
+
+.productImageFailed {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .productImageReady {
+    transition: none;
+  }
+}
